@@ -31,7 +31,9 @@ Most online "AI humanizers" put strict daily word caps behind a paywall, send yo
 
 I built **AntiHuman** as an actively expanded fork of **[AntiWatermark](https://github.com/policeakshithreddy/antiwatermark)** (originally created by Police Akshith Reddy under the MIT License) to solve my own daily cap problem with a clean, local-first studio where your keys, presets, history, and style rules live on your own disk.
 
-> Built by **[Devesh Tatkare](https://deveshtatkare.com/)** — if you're tired of hitting daily word caps on other AI humanizers, clone or fork it and run it locally.
+> Built by **[Devesh Tatkare](https://deveshtatkare.com/)** — if you're tired of hitting daily word caps on other AI humanizers, clone it and run it locally.
+
+> **Contributions:** This fork is **not accepting external PRs or feature contributions** out of respect for the upstream project. Please send bug reports, ideas, and contributions directly to **[policeakshithreddy/antiwatermark](https://github.com/policeakshithreddy/antiwatermark)**. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 

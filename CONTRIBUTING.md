@@ -1,40 +1,13 @@
-# Contributing to AntiWatermark
+# Contributing to AntiHuman
 
-Thank you for your interest in improving **AntiWatermark**! We welcome contributions from developers, researchers, and writers.
+**AntiHuman is currently not accepting external Pull Requests or public contributions.**
 
----
+Out of respect for the original author and community, all bug reports, feature proposals, AI marker lists, and Pull Requests should go directly to the upstream project:
 
-## 🛠️ How to Contribute
+- **Upstream repository:** https://github.com/policeakshithreddy/antiwatermark
 
-### 1. Reporting Bugs
-* Open an issue describing the bug.
-* Include the input text, the expected output, and the actual scorecard result.
-* Specify whether the issue occurred in the CLI, Web UI, or Chrome Extension.
+This fork will remain personal/read-only for outside contributions unless the upstream maintainer asks to direct contributions here or stops maintaining **AntiWatermark**.
 
-### 2. Suggesting New Features or AI Markers
-* Open a Feature Request issue.
-* If you discover a new overused AI buzzword, trope, or language pattern (e.g. Italian, Japanese, Hindi), please provide examples and recommended human replacements.
-
-### 3. Submitting Pull Requests (PRs)
-1. Fork the repository and create a new branch:
-   ```bash
-   git checkout -b feat/your-feature-name
-   ```
-2. Make your improvements.
-3. Verify that the test suite and build run cleanly:
-   ```bash
-   pytest
-   python3 -m build
-   ```
-4. Commit your changes with clear, conventional commit messages:
-   ```bash
-   git commit -m "feat: add Italian AI buzzword dictionary"
-   ```
-5. Push to your fork and submit a Pull Request.
-
----
-
-## 📜 Development Guidelines
-* **Code & Math Protection:** Ensure any changes to the regex cleaner never alter text inside code blocks (```` ``` ````) or LaTeX math (`$$...$$`).
-* **Cross-Platform:** Scripts must work across macOS, Linux, and Windows.
-* **License:** All contributions will be licensed under the MIT License.
+## If you want to use AntiHuman locally
+- Clone and run it locally with `./start.sh` (Linux/macOS/WSL) or `start.bat` (Windows).
+- Note: The codebase remains under the original **MIT License** (see [LICENSE](LICENSE)). While GitHub does not technically disable forks on public repositories, please consider starring, contributing to, and forking from the upstream **[AntiWatermark](https://github.com/policeakshithreddy/antiwatermark)** repository instead.
