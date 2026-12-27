@@ -9,51 +9,99 @@ INVISIBLE_CODEPOINTS = [
     '\u200B', '\u200C', '\u200D', '\u200E', '\u200F',
     '\u202A', '\u202B', '\u202C', '\u202D', '\u202E',
     '\u2060', '\u2061', '\u2062', '\u2063', '\u2064',
+    '\u2066', '\u2067', '\u2068', '\u2069',
     '\u206A', '\u206B', '\u206C', '\u206D', '\u206E', '\u206F',
     '\uFEFF', '\u00AD', '\u180E', '\u034F',
     '\u115F', '\u1160', '\u3164', '\uFFA0'
 ]
 
-INVISIBLE_REGEX = re.compile('[' + ''.join(re.escape(c) for c in INVISIBLE_CODEPOINTS) + ']')
+# Base invisible codepoints + Unicode Tag characters (U+E0000-U+E007F) used for hidden ASCII smuggling
+INVISIBLE_REGEX = re.compile(
+    '[' + ''.join(re.escape(c) for c in INVISIBLE_CODEPOINTS) + r'\U000E0000-\U000E007F]'
+)
+# Variation selectors attached directly to plain ASCII/Latin text (leaves real emojis untouched)
+ASCII_VS_REGEX = re.compile(r'(?<=[A-Za-z0-9.,;:!?\'\"\-()])[\uFE00-\uFE0F]')
 
 LEXICAL_REPLACEMENTS = [
+    # Chatbot greetings, self-references & sign-offs
+    (r'^\s*(?:Certainly|Sure thing|Of course|Absolutely|Great question)[!.,]?\s*', ''),
+    (r'\bCertainly!?\s*', ''),
+    (r'\bSure thing!?\s*', ''),
+    (r'\bI\'?d be happy to help[!.]?\s*', ''),
+    (r'\bAs an AI(?: language model)?,?\s*', ''),
+    (r'\bI hope this helps[!.]?\s*', ''),
+    (r'\bLet me know if you (?:have any (?:other )?questions|need anything else)[!.]?\s*', ''),
+    (r'\bFeel free to (?:ask|reach out)[^.\n]*[.!]?\s*', ''),
+    (r'\bHere is a breakdown of\b', 'Regarding'),
+    (r'\bHere\'?s a breakdown of\b', 'Regarding'),
+    (r'\bIt is (?:important|crucial|essential) to (?:remember|note) that\s*', ''),
+    (r'\bIt is worth noting that\s*', ''),
+    (r'\bKeep in mind that\s*', ''),
+    (r'\bNeedless to say,?\s*', ''),
+
+    # Classic AI cliché phrases
     (r'\bdelve(s|d|ing)? into\b', 'explore'),
-    (r'\bdelve(s|d|ing)?\b', 'look closely at'),
+    (r'\bdelve(s|d|ing)?\b', 'examine'),
     (r'\brich tapestry of\b', 'mix of'),
     (r'\btapestry of\b', 'blend of'),
+    (r'\btapestry\b', 'mix'),
+    (r'\bstands as a testament to\b', 'shows'),
     (r'\ba testament to\b', 'evidence of'),
-    (r'\bstands as a testament to\b', 'shows the strength of'),
+    (r'\bserves as a\b', 'is a'),
+    (r'\bacts as a\b', 'is a'),
     (r'\bmultifaceted\b', 'complex'),
-    (r'\bholistic\b', 'comprehensive'),
+    (r'\bholistic\b', 'complete'),
     (r'\bbeacon of\b', 'model for'),
-    (r'\bfoster(ing)?\b', 'encouraging'),
+    (r'\bfoster(ing)?\b', 'supporting'),
     (r'\bnuanced\b', 'detailed'),
     (r'\bunderscores\b', 'highlights'),
+    (r'\bunderscore\b', 'highlight'),
     (r'\bpivotal\b', 'key'),
     (r'\bparamount\b', 'essential'),
-    (r'\bplays a crucial role in\b', 'is key to'),
+    (r'\bplays a (?:crucial|pivotal|critical) role in\b', 'matters for'),
     (r'\bcrucial role\b', 'important role'),
     (r'\bcrucial\b', 'important'),
     (r'\bgame-changer\b', 'major upgrade'),
-    (r'\brevolutioniz(e|es|ed|ing)\b', 'transforms'),
+    (r'\brevolutioniz(e|es|ed|ing)\b', 'changes'),
     (r'\bseamlessly\b', 'smoothly'),
     (r'\bintertwined\b', 'connected'),
     (r'\bharness(ing)? the power of\b', 'using'),
-    (r'\bunleash(ing)?\b', 'deploying'),
-    (r'\bsupercharge\b', 'speed up'),
+    (r'\bunleash(ing)?\b', 'using'),
+    (r'\bsupercharg(e|es|ed|ing)\b', 'speeding up'),
     (r'\blet\'?s unpack\b', 'looking at'),
     (r'\bdive deep into\b', 'examine'),
     (r'\bdive into\b', 'explore'),
-    (r'\bat its core\b', 'fundamentally'),
-    (r'\bCertainly!?\s*', ''),
-    (r'\bSure thing!?\s*', ''),
-    (r'\bHere is a breakdown of\b', 'Regarding'),
-    (r'\bHere\'?s a breakdown of\b', 'Regarding'),
-    (r'\bIt is important to remember that\b', ''),
-    (r'\bIt is worth noting that\b', ''),
-    (r'\bKeep in mind that\b', ''),
-    (r'\bIn conclusion,?\s*', 'Ultimately, '),
-    (r'\bTo sum up,?\s*', 'In short, ')
+    (r'\bat its core\b', 'basically'),
+
+    # Wordy / formal LLM words -> simple plain everyday English
+    (r'\bin order to\b', 'to'),
+    (r'\bdue to the fact that\b', 'because'),
+    (r'\bat this point in time\b', 'now'),
+    (r'\b(?:a wide range of|a myriad of|a plethora of)\b', 'many'),
+    (r'\butilizes\b', 'uses'),
+    (r'\butilized\b', 'used'),
+    (r'\butilizing\b', 'using'),
+    (r'\butilize\b', 'use'),
+    (r'\bfacilitates\b', 'helps'),
+    (r'\bfacilitated\b', 'helped'),
+    (r'\bfacilitating\b', 'helping'),
+    (r'\bfacilitate\b', 'help'),
+    (r'\bleverages\b', 'uses'),
+    (r'\bleveraged\b', 'used'),
+    (r'\bleveraging\b', 'using'),
+    (r'\bleverage\b', 'use'),
+    (r'\bcommences\b', 'starts'),
+    (r'\bcommenced\b', 'started'),
+    (r'\bcommence\b', 'start'),
+    (r'\bprior to\b', 'before'),
+    (r'\bsubsequently\b', 'then'),
+    (r'\bconsequently,?\s*', 'so '),
+    (r'\bnevertheless,?\s*', 'Still, '),
+    (r'\bfurthermore,?\s*', 'Also, '),
+    (r'\bmoreover,?\s*', 'Also, '),
+    (r'\badditionally,?\s*', 'Also, '),
+    (r'\bIn conclusion,?\s*', 'In short, '),
+    (r'\bTo sum up,?\s*', 'In short, '),
 ]
 
 AI_BUZZWORDS_MULTILINGUAL = {
@@ -139,12 +187,20 @@ class ImmunityShield:
         return not any(p in text for p in self.preserved_blocks.keys())
 
 def strip_invisible_characters(text: str) -> Tuple[str, int]:
-    matches = len(INVISIBLE_REGEX.findall(text))
+    c1 = len(INVISIBLE_REGEX.findall(text))
     cleaned = INVISIBLE_REGEX.sub('', text)
-    return cleaned, matches
+    c2 = len(ASCII_VS_REGEX.findall(cleaned))
+    cleaned = ASCII_VS_REGEX.sub('', cleaned)
+    return cleaned, c1 + c2
 
 def normalize_unicode(text: str) -> str:
-    return unicodedata.normalize('NFKC', text)
+    text = unicodedata.normalize('NFKC', text)
+    # Normalize exotic separators & smart typography (AI copy-paste tells)
+    text = text.replace('\u2028', '\n').replace('\u2029', '\n')
+    text = re.sub(r'[\u00A0\u2000-\u200A\u202F\u205F\u3000]', ' ', text)
+    text = text.replace('\u201C', '"').replace('\u201D', '"').replace('\u2018', "'").replace('\u2019', "'")
+    text = text.replace('\u2026', '...')
+    return text
 
 def auto_humanize_prose(text: str) -> Tuple[str, int]:
     replacements_made = 0
@@ -154,8 +210,18 @@ def auto_humanize_prose(text: str) -> Tuple[str, int]:
         if matches > 0:
             modified_text = re.sub(pattern, replacement, modified_text, flags=re.IGNORECASE)
             replacements_made += matches
+    # Clean spacing & punctuation artifacts left by phrase removals (only when edits happened or double spaces exist)
     modified_text = re.sub(r'[ ]{2,}', ' ', modified_text)
+    modified_text = re.sub(r'[ ]+([,.;:!?])', r'\1', modified_text)
     modified_text = re.sub(r'\n[ ]+', '\n', modified_text)
+    modified_text = re.sub(r'\n{3,}', '\n\n', modified_text)
+    # Repair lowercase sentence start only if we actually stripped/replaced a phrase
+    if replacements_made > 0:
+        modified_text = re.sub(r'(?:^|\n)\s*([a-z])', lambda m: m.group(0)[:-1] + m.group(1).upper(), modified_text)
+        modified_text = re.sub(r'(?<!\.\.)([.!?]\s+)([a-z])', lambda m: m.group(1) + m.group(2).upper(), modified_text)
+        # Drop orphan trailing transition left if a sign-off sentence was removed
+        modified_text = re.sub(r'(?:^|[.!?]\s+)(?:Also|Still|In short),?\s*$', lambda m: '.' if m.group(0).startswith('.') else '', modified_text)
+        modified_text = modified_text.strip()
     return modified_text, replacements_made
 
 def compute_heuristic_diagnostics(text: str, shield: ImmunityShield) -> Dict[str, Any]:

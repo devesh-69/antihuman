@@ -1,354 +1,204 @@
 <div align="center">
 
-# 🛡️ AntiWatermark
-
-### The Local-Only AI Text Watermark Remover, Steganography Stripper & Humanizer
-
-**Strips invisible Unicode steganography, neutralizes statistical token fingerprints, and validates text integrity locally.**  
-*100% Local • Zero Cloud Dependencies • No API Keys • Privacy First*
+<img src="assets/banner.svg" alt="AntiHuman — Local-First AI Text Cleaner, Fact-Locked Rewriter & Style Studio" width="100%"/>
 
 <br/>
 
-[![PyPI Version](https://img.shields.io/pypi/v/antiwatermark.svg?color=blue)](https://pypi.org/project/antiwatermark/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
-[![Python Version](https://img.shields.io/badge/Python-3.8+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Local Only](https://img.shields.io/badge/Privacy-100%25%20Local-10b981.svg)](https://github.com/policeakshithreddy/antiwatermark)
-[![Tests](https://img.shields.io/badge/Tests-99%20Passed-success.svg)](tests/)
-[![Chrome Extension](https://img.shields.io/badge/Chrome%20Extension-Manifest%20V3-yellow)](extension/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-18181b.svg)](LICENSE)
+[![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-18181b.svg)](https://www.python.org/)
+[![Tests](https://img.shields.io/badge/Tests-105%20Passed-15803d.svg)](tests/)
+[![Zero Required Deps](https://img.shields.io/badge/Core%20Deps-0%20Required-18181b.svg)](pyproject.toml)
+[![Fork of AntiWatermark](https://img.shields.io/badge/Fork%20of-AntiWatermark-4b5563.svg)](https://github.com/policeakshithreddy/antiwatermark)
+[![Local-First](https://img.shields.io/badge/Storage-Local%20Disk%20(data%2F)-18181b.svg)](#-privacy--local-storage)
 
-<br/>
-
-[🚀 Quickstart](#-quickstart-choose-your-workflow) • [🌐 Web App](#1--interactive-web-app-apppy) • [🧩 Chrome Extension](#2--chrome-extension-auto-clean-on-copy) • [⚙️ AI Settings Snippet](#3--permanent-zero-watermark-mode-in-ai-settings) • [📋 Clipboard Daemon](#4--real-time-clipboard-daemon) • [📊 CLI Diagnostics](#5--terminal-cli--heuristic-diagnostics) • [🔌 Python SDK](#6--python-developer-sdk-antiwatermark) • [📖 Cliché Cheat Sheet](#-banned-ai-buzzwords--cheat-sheet)
+<p>
+  <a href="#-quick-start">Quick Start</a> •
+  <a href="#-screenshots">Screenshots</a> •
+  <a href="#-features">Features</a> •
+  <a href="#-the-honest-truth-about-ai-detectors">Truth About AI Detectors</a> •
+  <a href="#-bottlenecks--limitations">Bottlenecks</a> •
+  <a href="#-best-use-cases">Best Use Cases</a> •
+  <a href="#-attribution--origin">Attribution</a>
+</p>
 
 </div>
 
 ---
 
-## 💡 Why AntiWatermark?
+## Why I Built This
 
-Modern LLMs embed detection markers and watermarks across three distinct layers. Standard text rewriters often fail because they only swap words—frequently corrupting code syntax, mathematical equations, URLs, and formatting.
+Most online "AI humanizers" put strict daily word caps behind a paywall, send your drafts to third-party servers, and silently mangle code, URLs, or technical facts just to nudge a detector meter.
 
-```mermaid
-flowchart LR
-    A["Raw AI Output (Claude / Gemini / GPT)"] --> B["1. Invisible Steganography<br/>(Zero-width spaces \u200b, BOM, Soft Hyphens)"]
-    B --> C["2. Statistical Token Logits<br/>(Algorithmic Green-Lists, Monotonous Cadence)"]
-    C --> D["3. Stylistic AI Clichés<br/>(delve, tapestry, uniform sentence lengths)"]
-    D --> E["4. Integrity Validation<br/>(5-Gate checks: code, URLs, LaTeX, bounds)"]
-    E --> F["✨ Clean, 100% Humanized Text<br/>(Preserves code, math, links & accuracy)"]
-```
+I built **AntiHuman** as an actively expanded fork of **[AntiWatermark](https://github.com/policeakshithreddy/antiwatermark)** (originally created by Police Akshith Reddy under the MIT License) to solve my own daily cap problem with a clean, local-first studio where your keys, presets, history, and style rules live on your own disk.
 
-| Watermark Vector | How LLMs Embed It | How AntiWatermark Eliminates It |
-| :--- | :--- | :--- |
-| **Invisible Steganography** | Zero-width characters (`\u200B`, `\u200C`, `\uFEFF`, `\u00AD`) and soft hyphens inserted in clipboard streams. | Deterministic Unicode regex stripping and `NFKC` normalization across 26+ codepoints. |
-| **Statistical Token Patterns** | Algorithmic token biasing and repetitive n-gram distributions. | Shatters repetitive patterns, varies sentence cadence, and restores natural human burstiness. |
-| **AI Stylistic Tropes** | Tell-tale buzzwords (*delve, rich tapestry, testament, multifaceted, beacon, foster*) and uniform cadence. | Replaces 30+ clichés, eliminates rigid 3-bullet lists, and enforces natural sentence variance ($\sigma > 8.0$). |
-| **Code & LaTeX Immunity** | Generic rewriters break Python indentation, LaTeX formulas, and URLs. | **Immunity Shield** uses collision-safe UUID tokens (`⟦AW-...⟧`) to lock code, math, links, and emails. |
-| **Output Validation** | Neural rewriters can hallucinate, truncate, or leak prompts. | **5-Gate Validation** strictly verifies protected spans, URLs, placeholders, and length bounds. |
+> Built by **[Devesh Tatkare](https://deveshtatkare.com/)** — if you're tired of hitting daily word caps on other AI humanizers, clone or fork it and run it locally.
 
 ---
 
-## ⚙️ Two-Engine Architecture
+## How It Works
 
-AntiWatermark v2.0 is built on a **simplicity-first, two-engine architecture**:
+<p align="center">
+  <img src="assets/pipeline.svg" alt="AntiHuman Processing Pipeline" width="100%"/>
+</p>
 
-```
-                    AntiWatermark
-                          │
-             ┌────────────┴────────────┐
-             │                         │
-         FAST MODE              LOCAL NEURAL MODE
-     (default, 0 deps)             (optional)
-             │                         │
-             │                   Local Ollama
-             │                         │
-             └────────────┬────────────┘
-                          ↓
-                     VALIDATION
-                          ↓
-                        OUTPUT
-```
+AntiHuman runs a **multi-engine, fact-locked workflow**:
 
-* **⚡ Fast Mode (Default):** Instant, deterministic, and 100% dependency-free. No GPU, no PyTorch, no model download required.
-* **🧠 Local Neural Mode (Optional):** Deeper local neural rewrite powered by local [Ollama](https://ollama.com) (`llama3.2`). Strictly local loopback only (`http://127.0.0.1:11434`).
+1. **Paste or upload** plain text, `.txt`, `.md`, `.html`, `.csv`, or `.docx` (images inside `.docx` are automatically skipped; only text is extracted).
+2. **Immunity Shield** locks code blocks, inline code, LaTeX, URLs, and emails with collision-safe tokens (`⟦AW-...⟧`) and strips invisible Unicode steganography.
+3. **Choose an engine** — instant zero-dependency **Fast Clean**, **Google Gemini**, **OpenRouter** (`:free` and paid models), or **Local Ollama**.
+4. **Fact-Lock Gate & optional `2-Pass`** verify numbers, URLs, HTML attributes, and technical terms, reject bloated or truncated Pass 2 outputs, and strip stray markdown backticks.
+5. **Review in Diff & learn locally** with synchronized side-by-side scrolling and optional per-preset **Style DNA** stored only under `data/`.
 
 ---
 
-## ⚡ Quickstart: Choose Your Workflow
+## Screenshots
 
-AntiWatermark can be used in **6 different ways** depending on your setup:
+### Main Studio (Fast Clean, Mode Switcher & Fact-Lock Metrics)
+<p align="center">
+  <img src="assets/screenshot-studio.png" alt="AntiHuman Studio Interface" width="100%"/>
+</p>
 
-```
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ 1. 🌐 Interactive Web UI       ➔  python app.py (open http://localhost:8000)           │
-│ 2. 🧩 Chrome Extension         ➔  Load extension/ folder into Chrome (Auto-clean copy) │
-│ 3. ⚙️ AI Settings Snippet      ➔  Paste 4-line rule into Claude, Gemini, or ChatGPT    │
-│ 4. 📋 Clipboard Daemon         ➔  antiwatermark --daemon (or python scripts/...)       │
-│ 5. 📊 Terminal CLI Diagnostics ➔  antiwatermark "text"                                 │
-│ 6. 🔌 Python API Middleware    ➔  from antiwatermark import clean_text, validate_output│
-└────────────────────────────────────────────────────────────────────────────────────────┘
-```
+### Local Analytics, 16-Week Heatmap & Activity Log
+<p align="center">
+  <img src="assets/screenshot-analytics.png" alt="AntiHuman Analytics and Heatmap" width="100%"/>
+</p>
 
----
-
-### 1. 🌐 Interactive Web App (`app.py`)
-The fastest visual way to inspect, clean, and rewrite text in real-time.
-
-```bash
-python app.py
-```
-Open **`http://localhost:8000`** in your browser.
-* **One Primary Action:** Simple `[ Process Text ]` button.
-* **Mode Selector:** Toggle between **Fast Clean** and **Local Neural**.
-* **Progressive Disclosure:** Expand the `▼ Advanced` drawer for live diagnostics, diff view, and Ollama settings.
-* **Offline Resilience:** Gracefully falls back to client-side JS processing when offline.
+*(Screenshots captured against a clean empty `data/` directory using the built-in sample text — no personal presets, keys, or history.)*
 
 ---
 
-### 2. 🧩 Chrome Extension (Auto-Clean on Copy)
-Strips hidden zero-width watermarks automatically whenever you copy text from `claude.ai`, `gemini.google.com`, `chatgpt.com`, or any website.
+## Features
 
-1. Open Google Chrome and go to `chrome://extensions`.
-2. Toggle on **Developer mode** (top-right corner).
-3. Click **Load unpacked** and select the [`extension/`](extension/) folder.
-4. **Done!** Whenever you press `Cmd+C` / `Ctrl+C`, invisible watermarks are stripped before reaching your clipboard.
-5. **Context Menus:** Right-click selected text ➔ **AntiWatermark** ➔ **Clean Selection** or **Rewrite Selection Locally**.
-
----
-
-### 3. ⚙️ Permanent Zero-Watermark Mode in AI Settings
-Configure your AI assistants to write cleanly without watermarks by default:
-
-```text
-[STYLE DIRECTIVE]
-Write in a direct, natural human voice. Never use AI filler words (delve, tapestry, testament, multifaceted, foster, beacon, nuanced, underscores, paramount, crucial role, game-changer, revolutionizes, seamlessly, harness the power, supercharge, let's unpack, in conclusion) or opening greetings like "Certainly!".
-Vary sentence lengths aggressively: mix punchy 3-5 word sentences with longer 20+ word explanations. Invert dependent clauses to keep sentence rhythms unpredictable. Preserve all technical details, code blocks, and math equations without adding decorative commentary.
-```
-
-* **🟣 Claude.ai:** Paste into **Settings** ➔ **Custom Instructions** (or upload [`SKILL.md`](SKILL.md) in **Project Knowledge**).
-* **🔵 Google Gemini / AI Studio:** Paste into **System Instructions** or create a custom **Gem**.
-* **🟢 ChatGPT:** Paste into **Settings** ➔ **Personalization** ➔ **Custom Instructions**.
-
----
-
-### 4. 📋 Real-Time Clipboard Daemon
-A background terminal listener that sanitizes your clipboard system-wide:
-
-```bash
-antiwatermark --daemon
-# or: python scripts/clipboard_daemon.py
-```
-* Runs quietly on macOS, Linux, and Windows.
-* Cleans text the millisecond you press `Cmd+C` / `Ctrl+C`.
-* Preserves code indentation, formulas, and formatting.
-
----
-
-### 5. 📊 Terminal CLI & Heuristic Diagnostics
-Run heuristic diagnostics and batch clean documents directly from your terminal:
-
-```bash
-# Analyze and clean a text string
-antiwatermark "Certainly! Let's delve into this rich tapestry of data."
-
-# Clean a file in-place
-antiwatermark paper.md --inplace
-
-# Output JSON diagnostics for CI/CD pipelines
-antiwatermark paper.md --json
-
-# Run local neural rewrite via Ollama
-antiwatermark "text to rewrite" --backend ollama
-```
-
-#### Terminal Scorecard Output:
-```
-╔══════════════════════════════════════════════════════════════╗
-║           📊 ANTIWATERMARK HEURISTIC DIAGNOSTICS             ║
-╠══════════════════════════════════════════════════════════════╣
-║  Human Confidence Score : 96.0% (AI: 4.0%)
-║  Detection Verdict      : PASSED (Natural Human Cadence)
-║  Pattern Risk Level     : Negligible (Shattered n-grams)
-╟──────────────────────────────────────────────────────────────╢
-║  Invisible Characters Removed : 0
-║  Sentence Count & Words       : 4 sentences | 62 words
-║  Burstiness Standard Deviation: 8.74 (High variance)
-║  Symmetrical 3-List Penalty   : None
-║  Detected AI Buzzwords        : None found (Clean)
-╚══════════════════════════════════════════════════════════════╝
-```
-
----
-
-### 6. 🔌 Python Developer SDK (`antiwatermark`)
-Drop-in library and middleware for Python applications:
-
-```python
-from antiwatermark import clean_text, validate_output, ImmunityShield, CleanLLM
-
-# 1. Deterministic Fast Mode cleaning
-cleaned_text, diagnostics = clean_text(
-    "Certainly! Let's delve into this multifaceted tapestry.",
-    humanize=True
-)
-print(cleaned_text)
-# Output: "Let's explore this complex mix."
-print(f"Human Confidence: {diagnostics['human_confidence_pct']}%")
-
-# 2. Shield and Validate Custom Rewrites
-shield = ImmunityShield()
-shielded = shield.shield("Check `code` at https://example.com")
-# ... perform your rewrite ...
-unshielded = shield.unshield(shielded)
-
-validation = validate_output(original_text, unshielded, shield)
-if validation.is_valid:
-    print("✅ All protected spans and URLs perfectly preserved!")
-```
-
----
-
-### 7. 📡 Local REST API
-
-AntiWatermark serves a lightweight, local-only REST API via `python app.py`:
-
-```bash
-# Health Check
-curl http://localhost:8000/api/health
-
-# Fast Clean (Deterministic)
-curl -X POST http://localhost:8000/api/clean \
-  -H "Content-Type: application/json" \
-  -d '{"text": "Certainly! Let us delve into this rich tapestry."}'
-
-# Local Neural Rewrite (via Ollama)
-curl -X POST http://localhost:8000/api/rewrite \
-  -H "Content-Type: application/json" \
-  -d '{"text": "Your text here", "model": "llama3.2", "temperature": 0.7}'
-
-# Configuration
-curl http://localhost:8000/api/config
-```
-
----
-
-## 🔍 Before & After Comparison
-
-| 🔴 Raw AI Output (Claude / Gemini / GPT) | 🟢 Cleaned & Humanized (AntiWatermark) |
+| Feature | What It Does |
 | :--- | :--- |
-| *"Certainly! Let's delve into the rich tapestry of asynchronous JavaScript. It is important to note that the event loop plays a crucial role in supercharging server operations. This stands as a testament to modern web scalability."* | *"Node.js handles concurrency through an event loop that coordinates non-blocking I/O calls behind the scenes. Instead of blocking worker threads on heavy file reads, it queues operations and triggers handlers when data arrives."* |
-| **Flags:** `delve`, `tapestry`, `crucial role`, `supercharge`, `testament` • **Score:** `41% (FLAGGED)` | **Flags:** None found • **Score:** `96% (PASSED)` |
+| **Fast Clean (0 deps, offline)** | Deterministic cleanup — strips zero-width marks, Unicode Tag block (`U+E0000–U+E007F`), bidi isolates, stray variation selectors (preserving emojis), smart quotes/exotic spaces, chatbot filler, and common AI clichés. |
+| **Google Gemini API** | Native `generateContent` support for both `AIza...` and `AQ.` auth keys (with automatic Vertex AI Express fallback), live model dropdown, and 1-token availability `Check` ping (not counted in analytics). |
+| **OpenRouter API** | Supports live `:free` and paid models with proper `role: "system"` / `role: "user"` separation, reasoning-token handling, routed-model logging, and 1-token health check. |
+| **Local Ollama** | 100% offline neural rewriting via local loopback (`http://127.0.0.1:11434`) with token tracking and unlimited local runs. |
+| **Up to 4 Variations** | Native presets generate up to 4 distinct variations per rewrite (`<<<AW_VAR_N>>>` parser with malformed-marker and plain-paragraph fallbacks). |
+| **Quality-Gated `2-Pass`** | Optional cross-model polish (`Gemini ↔ OpenRouter`) with per-variation fact-lock checks, `too_short` / `too_long` bloat gates, automatic Pass 1 fallback, and stray-backtick stripping. |
+| **Offline Style DNA Learning** | Per-preset local style profiles (`data/learning/<preset>.json`). Only learns when you explicitly toggle `Learned` on; `Distill Style` compresses chosen vs unchosen picks into a compact ~70-token DNA card with rollback history. |
+| **Length Modes** | `Concise`, `Normal`, and `Long` output targeting for LLM modes. |
+| **Editable & Custom Presets** | Built-in presets (`General`, `Practitioner Voice`, `Business & Executive`, `Academic & Research`, `Casual`) plus `+ New Preset` saved locally in `data/presets.json`. |
+| **Persistent Chunked Jobs** | Long drafts run in background chunks saved to `data/active_job.json`, with stop/cancel controls and a resume popup if you refresh mid-run. |
+| **Side-by-Side Sync Diff** | Synchronized proportional scrolling between Input, Output, and highlighted Diff view. |
+| **Disk-Persisted Analytics** | Local `data/analytics.json` (per-day Gemini, OpenRouter, and Ollama tokens), 16-week hover heatmap, streak counter, top repeated AI phrases, and paginated/filterable Activity Log. |
+| **Cross-Platform Launchers & PWA** | One-click `start.sh` / `stop.sh` (Linux/macOS/WSL), `start.bat` / `stop.bat` (Windows), `install-shortcut.sh` (Linux desktop icon), `manifest.json` PWA support, favicon, and full icon suite. |
+| **Legacy Tooling Kept Intact** | Includes the upstream Manifest V3 Chrome extension (`extension/`), CLI (`antiwatermark`), clipboard daemon, and Python SDK (`from antiwatermark import clean_text, validate_output`). |
 
 ---
 
-## 🛡️ Code & LaTeX Immunity Shield
+## The Honest Truth About AI Detectors
 
-Generic text processors frequently break programming code and mathematical notation. AntiWatermark uses collision-safe UUID tokens (`⟦AW-{uuid}⟧`) to protect:
-* Fenced code blocks (```` ```python ... ``` ````)
-* Inline code snippets (``` `variable_name` ```)
-* Display LaTeX equations (`$$E = mc^2$$` and `\[...\]`)
-* Inline LaTeX formulas (`$x \in \mathbb{R}$` and `\(...\)`)
-* URLs (`https://...`, `http://...`) and Markdown links (`[text](url)`)
-* Email addresses (`user@domain.com`)
+If you are expecting a magic button that guarantees **"0% AI"** on every detector, read this first — no hype:
 
-```python
-# Code, LaTeX math, and URLs are locked before processing and restored exactly as written:
-raw = "Let's delve into $$f(x) = \int_0^\infty e^{-x} dx$$ and `npm run build` at https://github.com."
-cleaned, _ = clean_text(raw)
-# Output: "Let's explore $$f(x) = \int_0^\infty e^{-x} dx$$ and `npm run build` at https://github.com."
+1. **Public AI detectors are probabilistic, not proof.** Tools like ZeroGPT and GPTZero measure statistical predictability (perplexity) and sentence-length variance (burstiness) over a sliding window of tokens. They do **not** read a hidden "AI stamp".
+2. **Short text swings wildly (`0%` ↔ `100%`).** On 40–80 word snippets (~300–500 chars), there are too few sentences to measure rhythm reliably. Changing two words or splitting one sentence can flip the score from `100% AI` to `0% AI` — even on human-written technical notes.
+3. **General LLMs vs commercial humanizers (like WriteHuman).** Commercial humanizers use models fine-tuned specifically against detectors. They sometimes beat detectors on short snippets, but often sacrifice clarity or quietly corrupt facts (for example, flipping `data-nosnippet` vs `nosnippet`). General API models (Gemini, OpenRouter free models, Llama) are RLHF-tuned to be smooth and predictable, so even `2-Pass` rewriting between two general LLMs will still get flagged on some detectors.
+4. **Regex cannot remove statistical watermarks like SynthID-Text.** Invisible Unicode characters (`\u200B`, `\uFEFF`, Unicode Tag characters, etc.) *can* be stripped deterministically by Fast Clean. **SynthID-Text** is baked into normal token selection itself — rewriting with Gemini replaces an old watermark with a new Gemini watermark.
+5. **What actually matters:** Clear, accurate, fact-checked writing with uneven natural sentence lengths and concrete details you actually edited. Use AntiHuman's **readability, Diff, and `Facts Kept` counter** as the source of truth — not a noisy detector gauge.
+
+---
+
+## Bottlenecks & Limitations
+
+- **Free-tier API limits & flakiness:** OpenRouter `:free` models frequently hit HTTP `429` rate limits, drop variation markers, or exhaust tokens on reasoning models. Gemini free-tier models occasionally return HTTP `503` during high demand. Use the built-in **`Check`** button (1-token ping) before long runs.
+- **Weak laptops + local Ollama:** Local 7B–8B+ models run slowly on CPU-only laptops; prefer Fast Clean or a fast free cloud model if your machine struggles.
+- **Long-draft token & latency cost:** Splitting long docs into chunks works reliably, but `4 variations × 2-Pass` multiplies token usage and wait time. Turn `2-Pass` off for bulk drafts and reserve it for short final sections.
+- **Fact-Lock is heuristic, not a formal verifier:** The `Facts Kept` guard checks numbers, percentages, URLs, HTML tags/attributes, code spans, and key tokens — it cannot verify subtle logic reversals, so always skim the **Diff** before publishing.
+- **No built-in PDF/OCR ingestion:** Text extraction covers `.txt`, `.md`, `.html`, `.csv`, and `.docx` (skipping embedded images). Convert PDFs to text first if needed.
+- **Heuristic score ≠ ZeroGPT:** The in-app `Heuristic Score` measures burstiness, cliché markers, and list symmetry locally — it is **not** a clone of ZeroGPT or Turnitin.
+- **Windows launchers untested live:** `start.bat` and `stop.bat` were written for Windows 10/11 but should be verified on your machine if your Python path differs.
+
+---
+
+## Best Use Cases
+
+- **Stripping hidden Unicode & AI clichés fast** before pasting drafts into CMSes, emails, docs, or academic editors (use **Fast Clean** — instant, zero tokens).
+- **Rewriting rough drafts into a consistent voice** without losing URLs, HTML attributes, code blocks, numbers, or LaTeX.
+- **Generating 4 phrasing options side-by-side** and picking the clearest sentence structure instead of fighting a single chat prompt.
+- **Avoiding paid daily word caps** on commercial humanizers by pairing your own free Gemini/OpenRouter keys or local Ollama.
+- **Building your own private style profile** locally over time via `Style DNA` instead of re-pasting massive few-shot prompts every session.
+- **Cleaning `.docx` drafts without touching images** and reviewing every single change in a synchronized **Diff**.
+
+---
+
+## Quick Start
+
+### One-Click Launch (Recommended)
+
+**Linux / macOS / WSL:**
+```bash
+git clone https://github.com/devesh-69/antihuman.git
+cd antihuman
+./start.sh
+```
+`start.sh` creates `.venv/`, installs the package cleanly, creates `data/` with locked permissions (`700`), starts `http://localhost:8000`, and opens your browser. Stop it with:
+```bash
+./stop.sh
 ```
 
----
+**Optional Linux desktop/dock shortcut (with icon):**
+```bash
+./install-shortcut.sh
+```
 
-## 📖 Banned AI Buzzwords & Cheat Sheet
+**Windows 10/11:**
+- Double-click **`start.bat`** to set up and open `http://localhost:8000`
+- Double-click **`stop.bat`** to stop the server
+- *(Tip: right-click a shortcut to `start.bat` → Properties → Change Icon… → select `web/favicon.ico`.)*
 
-AntiWatermark monitors and cleans overused AI clichés across four languages:
-
-| Language | Banned AI Buzzwords & Markers | Natural Human Replacements |
-| :--- | :--- | :--- |
-| 🇬🇧 **English** | `delve`, `tapestry`, `testament`, `multifaceted`, `beacon`, `foster`, `underscores`, `paramount`, `crucial role`, `game-changer`, `revolutionizes`, `harness the power`, `supercharge`, `let's unpack`, `in conclusion`, `Certainly!` | explore, look at, examine, mix, proof of, complex, leader in, support, shows, key, transforms, use, speed up, begin immediately |
-| 🇪🇸 **Spanish** | `es fundamental destacar`, `un tapiz de`, `en conclusión`, `un papel crucial`, `desempeña un papel`, `un faro de`, `fomentar el desarrollo` | muestra, permite, incluye, es importante, impulsa |
-| 🇫🇷 **French** | `il convient de noter`, `un rôle primordial`, `témoignage de`, `en conclusion`, `un éventail de`, `un phare de`, `il est important de souligner` | on observe, cela prouve, le résultat montre, essentiel |
-| 🇩🇪 **German** | `es ist wichtig zu beachten`, `ein facettenreicher`, `zusammenfassend lässt sich sagen`, `eine entscheidende rolle`, `ein meilenstein`, `tauchen wir ein` | das zeigt, daraus folgt, wichtig, zentraler Faktor |
-
----
-
-## 🎭 4 Domain Presets in [`SKILL.md`](SKILL.md)
-
-1. 🎓 **Academic & Scholarly:** Formal scientific rigor, active voice, precise citations, zero conversational filler.
-2. 💻 **Software Engineering & Technical:** Concise mechanics, 100% syntax protection, zero marketing hype.
-3. 💼 **Executive & Business:** Data-first, ROI-focused, asymmetrical bullet structures.
-4. ✍️ **Conversational & Creative:** Natural idioms, contractions (*didn't*, *won't*), and varied human cadence.
-
----
-
-## 📦 Installation
-
-Install `antiwatermark` directly via pip:
+### Other Workflows (CLI, Extension, SDK)
 
 ```bash
-# Base installation (Fast Mode - zero ML dependencies)
-pip install antiwatermark
+# CLI cleaning & diagnostics
+.venv/bin/antiwatermark "Certainly! Let's delve into this rich tapestry of data."
+.venv/bin/antiwatermark draft.md --inplace
+.venv/bin/antiwatermark draft.md --json
 
-# Optional: With local neural support (Ollama integration)
-pip install "antiwatermark[neural]"
-
-# Development installation (with test suite)
-git clone https://github.com/policeakshithreddy/antiwatermark.git
-cd antiwatermark
-pip install -e ".[dev]"
-pytest
+# Run local test suite
+ANTIWATERMARK_DISABLE_ANALYTICS=1 .venv/bin/pytest -q
 ```
+
+- **Chrome Extension:** Open `chrome://extensions` → enable **Developer mode** → **Load unpacked** → select [`extension/`](extension/).
+- **Python SDK:**
+  ```python
+  from antiwatermark import clean_text
+  cleaned, diagnostics = clean_text("Your draft here...", humanize=True)
+  ```
+- **Environment Overrides:**
+  - `ANTIWATERMARK_PORT` (default `8000`)
+  - `ANTIWATERMARK_DATA_DIR` (default `./data`)
+  - `ANTIWATERMARK_DISABLE_ANALYTICS=1` (disables writing to `data/analytics.json`, used by tests)
 
 ---
 
-## 📁 Repository Structure
+## Privacy & Local Storage
 
-```
-AntiWatermark/
-├── antiwatermark/               # 🐍 Installable Python Package
-│   ├── __init__.py
-│   ├── core.py                  # Core engine: Immunity shield, heuristics, validation & cleaner
-│   ├── backend.py               # Backend abstraction: BuiltinBackend, OllamaBackend, LocalOnlyPolicy
-│   ├── middleware.py            # Rewrite orchestration, domain personas & editing contract
-│   └── cli.py                   # Terminal CLI command entry point
-│
-├── web/                         # 🌐 1-Click Interactive Web UI
-│   └── index.html               # Real-time SPA with live status bar & advanced drawer
-├── app.py                       # 🚀 Zero-dependency local web server (http://localhost:8000)
-│
-├── extension/                   # 🧩 Standalone Chrome Extension (Manifest V3)
-│   ├── manifest.json
-│   ├── background.js            # Background service worker & context menus
-│   ├── content.js               # Auto-strips watermarks on Copy & toast notifications
-│   ├── popup.html               # Toolbar popup cleaner
-│   ├── popup.js                 # Toolbar popup logic
-│   └── icons/                   # Extension icons (16px, 48px, 128px)
-│
-├── tests/                       # 🧪 Automated Test Suite (99 Tests)
-│   ├── test_core.py             # 58 core & sanitization unit tests
-│   ├── test_backend.py          # 24 backend & security policy tests
-│   └── test_api.py              # 17 HTTP REST API integration tests
-│
-├── scripts/
-│   └── clipboard_daemon.py      # Real-time background clipboard listener
-│
-├── SKILL.md                     # 🧠 Master Agent Skill (4 Persona Presets + Multi-Lingual rules)
-├── README.md                    # 📖 Complete Documentation (this file)
-├── pyproject.toml               # 📦 Python Packaging Configuration (v2.0.0)
-└── examples/
-    └── demo_before_after.md     # 📊 Benchmarks across Tech, Academic & Business domains
-```
+Everything personal stays inside `data/` (git-ignored):
+
+- `data/config.json` (`0600`) — your optional Gemini / OpenRouter API keys and selected models
+- `data/presets.json` — your custom style presets
+- `data/history.json` — saved rewrite outputs
+- `data/analytics.json` — local usage counts, token totals, and heatmap data
+- `data/learning/` — per-preset Style DNA profiles
+- `data/active_job.json` — in-progress background chunk state
+
+Only text you explicitly submit in **Gemini** or **OpenRouter** mode is sent to that provider's API. **Fast Clean** and **Local Ollama** never leave your machine.
 
 ---
 
-## 🔒 Security & Privacy Policy
+## Attribution & Origin
 
-AntiWatermark enforces strict local-only execution:
-* **Loopback Enforcement:** `LocalOnlyPolicy` rejects any connection that does not resolve to `127.0.0.1`, `localhost`, `::1`, or `0.0.0.0`.
-* **Zero Telemetry:** No user data, analytics, or text inputs are ever transmitted externally.
-* **No API Keys:** All operations run locally on your device.
+AntiHuman is a fork of **[AntiWatermark](https://github.com/policeakshithreddy/antiwatermark)** by **Police Akshith Reddy**, released under the [MIT License](LICENSE).
+
+- The original `LICENSE` and copyright notice are preserved verbatim.
+- The underlying Python package name (`antiwatermark/`) and `LocalOnlyPolicy` in `antiwatermark/backend.py` remain intact for compatibility and existing SDK/CLI users.
+- Major additions in this fork: AntiHuman Obsidian Mono UI & icon suite, Gemini + OpenRouter live model integrations, `2-Pass` fact-locked cross-model pipeline, 4-variation parsing, Offline Style DNA distillation, persistent chunked jobs with resume-on-refresh, `.docx` text-only extraction, local disk analytics/heatmap, cross-platform launchers, and expanded Fast Clean normalization rules.
 
 ---
 
-## 📄 License
-Released under the **MIT License**. Free for personal, academic, and commercial use.
+## License
+
+MIT License — see [LICENSE](LICENSE).  
+Original work © 2026 Police Akshith Reddy. Fork modifications & Studio UI maintained by [Devesh Tatkare](https://deveshtatkare.com/).

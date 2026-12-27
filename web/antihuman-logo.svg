@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="AntiHuman logo">
+  <defs>
+    <linearGradient id="ah-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#27272a"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#ah-bg)"/>
+  <path d="M16 33.5C16 25.1 22.1 19 30.5 19C38.9 19 44.8 24.9 44.8 33.5V46H37.8V42.4C35.6 45 32.3 46.5 28.4 46.5C21.2 46.5 16 41.2 16 33.5Z" fill="#ffffff"/>
+  <path d="M30.4 25.2L36.8 35.6L32.7 40.8H28.1L24 35.6L30.4 25.2Z" fill="#18181b"/>
+  <line x1="30.4" y1="25.2" x2="30.4" y2="33" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>
+  <circle cx="30.4" cy="34.2" r="1.55" fill="#ffffff"/>
+  <circle cx="50.5" cy="43.2" r="3.1" fill="#a1a1aa"/>
+</svg>

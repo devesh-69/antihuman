@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 220" width="1120" height="220" role="img" aria-label="AntiHuman Processing Pipeline">
+  <defs>
+    <style>
+      .box { fill: #ffffff; stroke: #d4d4d8; stroke-width: 1.5; }
+      .dark { fill: #18181b; stroke: #18181b; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; font-size: 14px; font-weight: 700; fill: #111827; }
+      .lbl-w { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; font-size: 14px; font-weight: 700; fill: #ffffff; }
+      .desc { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; font-size: 11.5px; fill: #6b7280; }
+      .desc-w { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; font-size: 11.5px; fill: #d4d4d8; }
+      .num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 700; fill: #71717a; }
+      .flow { stroke: #18181b; stroke-width: 2; stroke-dasharray: 6 6; fill: none; animation: dash 1.2s linear infinite; }
+      .arrow { fill: #18181b; }
+      @keyframes dash { to { stroke-dashoffset: -12; } }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="220" rx="16" fill="#f9fafb" stroke="#e5e7eb"/>
+  <text x="28" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#71717a" letter-spacing="1">ANTIHUMAN PROCESSING PIPELINE</text>
+
+  <!-- Animated connectors -->
+  <line x1="202" y1="118" x2="236" y2="118" class="flow"/>
+  <polygon points="236,113 246,118 236,123" class="arrow"/>
+
+  <line x1="422" y1="118" x2="456" y2="118" class="flow"/>
+  <polygon points="456,113 466,118 456,123" class="arrow"/>
+
+  <line x1="654" y1="118" x2="688" y2="118" class="flow"/>
+  <polygon points="688,113 698,118 688,123" class="arrow"/>
+
+  <line x1="880" y1="118" x2="914" y2="118" class="flow"/>
+  <polygon points="914,113 924,118 914,123" class="arrow"/>
+
+  <!-- Step 1 -->
+  <g transform="translate(26, 62)">
+    <rect width="176" height="114" rx="12" class="box"/>
+    <text x="16" y="26" class="num">01 · INPUT</text>
+    <text x="16" y="54" class="lbl">Paste or Upload</text>
+    <text x="16" y="76" class="desc">.txt · .md · .docx · .html</text>
+    <text x="16" y="94" class="desc">Skips images inside .docx</text>
+  </g>
+
+  <!-- Step 2 -->
+  <g transform="translate(246, 62)">
+    <rect width="176" height="114" rx="12" class="box"/>
+    <text x="16" y="26" class="num">02 · SHIELD</text>
+    <text x="16" y="54" class="lbl">Immunity Shield</text>
+    <text x="16" y="76" class="desc">Locks code, LaTeX, URLs</text>
+    <text x="16" y="94" class="desc">Strips invisible Unicode</text>
+  </g>
+
+  <!-- Step 3 -->
+  <g transform="translate(466, 62)">
+    <rect width="188" height="114" rx="12" class="dark"/>
+    <text x="16" y="26" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#a1a1aa">03 · ENGINE</text>
+    <text x="16" y="54" class="lbl-w">Clean or Rewrite</text>
+    <text x="16" y="76" class="desc-w">Fast · Gemini · OpenRouter</text>
+    <text x="16" y="94" class="desc-w">Ollama · Up to 4 variations</text>
+  </g>
+
+  <!-- Step 4 -->
+  <g transform="translate(698, 62)">
+    <rect width="182" height="114" rx="12" class="box"/>
+    <text x="16" y="26" class="num">04 · VERIFY</text>
+    <text x="16" y="54" class="lbl">Fact-Lock Gate</text>
+    <text x="16" y="76" class="desc">Checks numbers, tags, URLs</text>
+    <text x="16" y="94" class="desc">Rejects bloat &amp; bad Pass 2</text>
+  </g>
+
+  <!-- Step 5 -->
+  <g transform="translate(924, 62)">
+    <rect width="170" height="114" rx="12" class="box"/>
+    <text x="16" y="26" class="num">05 · OUTPUT</text>
+    <text x="16" y="54" class="lbl">Diff &amp; Style DNA</text>
+    <text x="16" y="76" class="desc">Side-by-side sync diff</text>
+    <text x="16" y="94" class="desc">Saved locally in data/</text>
+  </g>
+
+  <text x="560" y="202" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" fill="#6b7280">Zero hidden cloud telemetry · Optional API keys stay strictly in local data/config.json (0600)</text>
+</svg>
