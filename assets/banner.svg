@@ -7,6 +7,10 @@
       <stop offset="0%" stop-color="#ffffff"/>
       <stop offset="100%" stop-color="#f4f4f5"/>
     </linearGradient>
+    <linearGradient id="ah-logo-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#27272a"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </linearGradient>
     <linearGradient id="scan" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#18181b" stop-opacity="0"/>
       <stop offset="50%" stop-color="#18181b" stop-opacity="0.06"/>
@@ -50,14 +54,14 @@
     <text x="30" y="18.5" class="pill-text">OPEN-SOURCE · LOCAL-FIRST</text>
   </g>
 
-  <!-- #7 Nib-in-a. Brand Mark -->
-  <g transform="translate(86, 98)">
-    <rect x="0" y="0" width="116" height="116" rx="28" fill="#18181B"/>
-    <path d="M58 17 L83 56 C89 65 89 79 81 87 C75 93 67 96 58 96 C49 96 41 93 35 87 C27 79 27 65 33 56 Z" fill="#FFFFFF"/>
-    <line x1="58" y1="17" x2="58" y2="54" stroke="#18181B" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="58" cy="58" r="6" fill="#18181B"/>
-    <text x="58" y="88" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="33" font-weight="900" fill="#18181B">a</text>
-    <circle cx="96" cy="96" r="8" fill="#FFFFFF" stroke="#18181B" stroke-width="3.5"/>
+  <!-- Exact #7 Nib-in-a. Brand Mark (matches web/antihuman-logo.svg) -->
+  <g transform="translate(86, 98) scale(1.8125)">
+    <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#ah-logo-bg)"/>
+    <path d="M16 33.5C16 25.1 22.1 19 30.5 19C38.9 19 44.8 24.9 44.8 33.5V46H37.8V42.4C35.6 45 32.3 46.5 28.4 46.5C21.2 46.5 16 41.2 16 33.5Z" fill="#ffffff"/>
+    <path d="M30.4 25.2L36.8 35.6L32.7 40.8H28.1L24 35.6L30.4 25.2Z" fill="#18181b"/>
+    <line x1="30.4" y1="25.2" x2="30.4" y2="33" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="30.4" cy="34.2" r="1.55" fill="#ffffff"/>
+    <circle cx="50.5" cy="43.2" r="3.1" fill="#a1a1aa"/>
   </g>
 
   <!-- Title & Subtitle -->
