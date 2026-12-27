@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="AntiHuman — Local-First AI Text Cleaner, Fact-Locked Rewriter & Style Studio" width="100%"/>
+<img src="assets/banner.svg" alt="AntiHuman: Local-First AI Text Cleaner, Fact-Locked Rewriter and Style Studio" width="100%"/>
 
 <br/>
 
@@ -31,7 +31,7 @@ Most online "AI humanizers" put strict daily word caps behind a paywall, send yo
 
 I built **AntiHuman** as an actively expanded fork of **[AntiWatermark](https://github.com/policeakshithreddy/antiwatermark)** (originally created by Police Akshith Reddy under the MIT License) to solve my own daily cap problem with a clean, local-first studio where your keys, presets, history, and style rules live on your own disk.
 
-> Built by **[Devesh Tatkare](https://deveshtatkare.com/)** — if you're tired of hitting daily word caps on other AI humanizers, clone it and run it locally.
+> Built by **[Devesh Tatkare](https://deveshtatkare.com/)**. If you're tired of hitting daily word caps on other AI humanizers, clone it and run it locally.
 
 > **Contributions:** This fork is **not accepting external PRs or feature contributions** out of respect for the upstream project. Please send bug reports, ideas, and contributions directly to **[policeakshithreddy/antiwatermark](https://github.com/policeakshithreddy/antiwatermark)**. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -47,7 +47,7 @@ AntiHuman runs a **multi-engine, fact-locked workflow**:
 
 1. **Paste or upload** plain text, `.txt`, `.md`, `.html`, `.csv`, or `.docx` (images inside `.docx` are automatically skipped; only text is extracted).
 2. **Immunity Shield** locks code blocks, inline code, LaTeX, URLs, and emails with collision-safe tokens (`⟦AW-...⟧`) and strips invisible Unicode steganography.
-3. **Choose an engine** — instant zero-dependency **Fast Clean**, **Google Gemini**, **OpenRouter** (`:free` and paid models), or **Local Ollama**.
+3. **Choose an engine**: instant zero-dependency **Fast Clean**, **Google Gemini**, **OpenRouter** (`:free` and paid models), or **Local Ollama**.
 4. **Fact-Lock Gate & optional `2-Pass`** verify numbers, URLs, HTML attributes, and technical terms, reject bloated or truncated Pass 2 outputs, and strip stray markdown backticks.
 5. **Review in Diff & learn locally** with synchronized side-by-side scrolling and optional per-preset **Style DNA** stored only under `data/`.
 
@@ -65,7 +65,7 @@ AntiHuman runs a **multi-engine, fact-locked workflow**:
   <img src="assets/screenshot-analytics.png" alt="AntiHuman Analytics and Heatmap" width="100%"/>
 </p>
 
-*(Screenshots captured against a clean empty `data/` directory using the built-in sample text — no personal presets, keys, or history.)*
+*(Screenshots captured against a clean empty `data/` directory using the built-in sample text, with no personal presets, keys, or history.)*
 
 ---
 
@@ -73,7 +73,7 @@ AntiHuman runs a **multi-engine, fact-locked workflow**:
 
 | Feature | What It Does |
 | :--- | :--- |
-| **Fast Clean (0 deps, offline)** | Deterministic cleanup — strips zero-width marks, Unicode Tag block (`U+E0000–U+E007F`), bidi isolates, stray variation selectors (preserving emojis), smart quotes/exotic spaces, chatbot filler, and common AI clichés. |
+| **Fast Clean (0 deps, offline)** | Deterministic cleanup that strips zero-width marks, Unicode Tag block (`U+E0000` to `U+E007F`), bidi isolates, stray variation selectors (preserving emojis), smart quotes/exotic spaces, chatbot filler, and common AI clichés. |
 | **Google Gemini API** | Native `generateContent` support for both `AIza...` and `AQ.` auth keys (with automatic Vertex AI Express fallback), live model dropdown, and 1-token availability `Check` ping (not counted in analytics). |
 | **OpenRouter API** | Supports live `:free` and paid models with proper `role: "system"` / `role: "user"` separation, reasoning-token handling, routed-model logging, and 1-token health check. |
 | **Local Ollama** | 100% offline neural rewriting via local loopback (`http://127.0.0.1:11434`) with token tracking and unlimited local runs. |
@@ -92,31 +92,31 @@ AntiHuman runs a **multi-engine, fact-locked workflow**:
 
 ## The Honest Truth About AI Detectors
 
-If you are expecting a magic button that guarantees **"0% AI"** on every detector, read this first — no hype:
+If you are expecting a magic button that guarantees **"0% AI"** on every detector, read this first.
 
 1. **Public AI detectors are probabilistic, not proof.** Tools like ZeroGPT and GPTZero measure statistical predictability (perplexity) and sentence-length variance (burstiness) over a sliding window of tokens. They do **not** read a hidden "AI stamp".
-2. **Short text swings wildly (`0%` ↔ `100%`).** On 40–80 word snippets (~300–500 chars), there are too few sentences to measure rhythm reliably. Changing two words or splitting one sentence can flip the score from `100% AI` to `0% AI` — even on human-written technical notes.
+2. **Short text swings wildly (`0%` ↔ `100%`).** On 40 to 80 word snippets (~300 to 500 chars), there are too few sentences to measure rhythm reliably. Changing two words or splitting one sentence can flip the score from `100% AI` to `0% AI`, even on human-written technical notes.
 3. **General LLMs vs commercial humanizers (like WriteHuman).** Commercial humanizers use models fine-tuned specifically against detectors. They sometimes beat detectors on short snippets, but often sacrifice clarity or quietly corrupt facts (for example, flipping `data-nosnippet` vs `nosnippet`). General API models (Gemini, OpenRouter free models, Llama) are RLHF-tuned to be smooth and predictable, so even `2-Pass` rewriting between two general LLMs will still get flagged on some detectors.
-4. **Regex cannot remove statistical watermarks like SynthID-Text.** Invisible Unicode characters (`\u200B`, `\uFEFF`, Unicode Tag characters, etc.) *can* be stripped deterministically by Fast Clean. **SynthID-Text** is baked into normal token selection itself — rewriting with Gemini replaces an old watermark with a new Gemini watermark.
-5. **What actually matters:** Clear, accurate, fact-checked writing with uneven natural sentence lengths and concrete details you actually edited. Use AntiHuman's **readability, Diff, and `Facts Kept` counter** as the source of truth — not a noisy detector gauge.
+4. **Regex cannot remove statistical watermarks like SynthID-Text.** Invisible Unicode characters (`\u200B`, `\uFEFF`, Unicode Tag characters, etc.) *can* be stripped deterministically by Fast Clean. **SynthID-Text** is baked into normal token selection itself, so rewriting with Gemini replaces an old watermark with a new Gemini watermark.
+5. **What actually matters:** Clear, accurate, fact-checked writing with uneven natural sentence lengths and concrete details you actually edited. Use AntiHuman's **readability, Diff, and `Facts Kept` counter** as the source of truth rather than a noisy detector gauge.
 
 ---
 
 ## Bottlenecks & Limitations
 
 - **Free-tier API limits & flakiness:** OpenRouter `:free` models frequently hit HTTP `429` rate limits, drop variation markers, or exhaust tokens on reasoning models. Gemini free-tier models occasionally return HTTP `503` during high demand. Use the built-in **`Check`** button (1-token ping) before long runs.
-- **Weak laptops + local Ollama:** Local 7B–8B+ models run slowly on CPU-only laptops; prefer Fast Clean or a fast free cloud model if your machine struggles.
+- **Weak laptops + local Ollama:** Local 7B to 8B+ models run slowly on CPU-only laptops. Prefer Fast Clean or a fast free cloud model if your machine struggles.
 - **Long-draft token & latency cost:** Splitting long docs into chunks works reliably, but `4 variations × 2-Pass` multiplies token usage and wait time. Turn `2-Pass` off for bulk drafts and reserve it for short final sections.
-- **Fact-Lock is heuristic, not a formal verifier:** The `Facts Kept` guard checks numbers, percentages, URLs, HTML tags/attributes, code spans, and key tokens — it cannot verify subtle logic reversals, so always skim the **Diff** before publishing.
+- **Fact-Lock is heuristic, not a formal verifier:** The `Facts Kept` guard checks numbers, percentages, URLs, HTML tags/attributes, code spans, and key tokens. It cannot verify subtle logic reversals, so always skim the **Diff** before publishing.
 - **No built-in PDF/OCR ingestion:** Text extraction covers `.txt`, `.md`, `.html`, `.csv`, and `.docx` (skipping embedded images). Convert PDFs to text first if needed.
-- **Heuristic score ≠ ZeroGPT:** The in-app `Heuristic Score` measures burstiness, cliché markers, and list symmetry locally — it is **not** a clone of ZeroGPT or Turnitin.
-- **Windows launchers untested live:** `start.bat` and `stop.bat` were written for Windows 10/11 but should be verified on your machine if your Python path differs.
+- **Heuristic score ≠ ZeroGPT:** The in-app `Heuristic Score` measures burstiness, cliché markers, and list symmetry locally. It is **not** a clone of ZeroGPT or Turnitin.
+- **Windows launchers untested live:** `start.bat` and `stop.bat` were written for Windows 10/11, so verify your Python path if it differs on your machine.
 
 ---
 
 ## Best Use Cases
 
-- **Stripping hidden Unicode & AI clichés fast** before pasting drafts into CMSes, emails, docs, or academic editors (use **Fast Clean** — instant, zero tokens).
+- **Stripping hidden Unicode & AI clichés fast** before pasting drafts into CMSes, emails, docs, or academic editors (use **Fast Clean**: instant, zero tokens).
 - **Rewriting rough drafts into a consistent voice** without losing URLs, HTML attributes, code blocks, numbers, or LaTeX.
 - **Generating 4 phrasing options side-by-side** and picking the clearest sentence structure instead of fighting a single chat prompt.
 - **Avoiding paid daily word caps** on commercial humanizers by pairing your own free Gemini/OpenRouter keys or local Ollama.
@@ -179,12 +179,12 @@ ANTIWATERMARK_DISABLE_ANALYTICS=1 .venv/bin/pytest -q
 
 Everything personal stays inside `data/` (git-ignored):
 
-- `data/config.json` (`0600`) — your optional Gemini / OpenRouter API keys and selected models
-- `data/presets.json` — your custom style presets
-- `data/history.json` — saved rewrite outputs
-- `data/analytics.json` — local usage counts, token totals, and heatmap data
-- `data/learning/` — per-preset Style DNA profiles
-- `data/active_job.json` — in-progress background chunk state
+- `data/config.json` (`0600`): your optional Gemini / OpenRouter API keys and selected models
+- `data/presets.json`: your custom style presets
+- `data/history.json`: saved rewrite outputs
+- `data/analytics.json`: local usage counts, token totals, and heatmap data
+- `data/learning/`: per-preset Style DNA profiles
+- `data/active_job.json`: in-progress background chunk state
 
 Only text you explicitly submit in **Gemini** or **OpenRouter** mode is sent to that provider's API. **Fast Clean** and **Local Ollama** never leave your machine.
 
@@ -202,5 +202,5 @@ AntiHuman is a fork of **[AntiWatermark](https://github.com/policeakshithreddy/a
 
 ## License
 
-MIT License — see [LICENSE](LICENSE).  
+MIT License (see [LICENSE](LICENSE)).  
 Original work © 2026 Police Akshith Reddy. Fork modifications & Studio UI maintained by [Devesh Tatkare](https://deveshtatkare.com/).
