@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/antihuman-banner.svg" alt="AntiHuman: Local-First AI Text Cleaner, Fact-Locked Rewriter and Style Studio" width="100%"/>
+<img src="assets/antihuman-banner.svg" alt="AntiHuman: local-first AI text cleaner, fact-locked rewriter, and style studio banner" title="AntiHuman Studio" width="1200" height="320"/>
 
 <br/>
 
@@ -40,7 +40,7 @@ I built **AntiHuman** as an actively expanded fork of **[AntiWatermark](https://
 ## How It Works
 
 <p align="center">
-  <img src="assets/pipeline.svg" alt="AntiHuman Processing Pipeline" width="100%"/>
+  <img src="assets/antihuman-processing-pipeline.svg" alt="AntiHuman 5-step text processing pipeline: upload, Immunity Shield, Fast Clean or LLM rewrite, Fact-Lock Gate, and side-by-side Diff with Style DNA" title="AntiHuman Processing Pipeline" width="1120" height="220"/>
 </p>
 
 AntiHuman runs a **multi-engine, fact-locked workflow**:
@@ -57,12 +57,12 @@ AntiHuman runs a **multi-engine, fact-locked workflow**:
 
 ### Main Studio (Fast Clean, Mode Switcher & Fact-Lock Metrics)
 <p align="center">
-  <img src="assets/screenshot-studio.png" alt="AntiHuman Studio Interface" width="100%"/>
+  <img src="assets/antihuman-local-ai-text-cleaner-studio.png" alt="AntiHuman local web studio showing Fast Clean mode stripping hidden Unicode characters and AI clichés with 6/6 Facts Kept" title="AntiHuman Local Studio UI" width="1024" height="720"/>
 </p>
 
 ### Local Analytics, 16-Week Heatmap & Activity Log
 <p align="center">
-  <img src="assets/screenshot-analytics.png" alt="AntiHuman Analytics and Heatmap" width="100%"/>
+  <img src="assets/antihuman-local-usage-heatmap-analytics.png" alt="AntiHuman local analytics dashboard with disk-persisted token counters, 16-week usage heatmap, repeated AI phrase breakdown, and paginated activity log" title="AntiHuman Local Analytics and Heatmap" width="1024" height="852"/>
 </p>
 
 *(Screenshots captured against a clean empty `data/` directory using the built-in sample text, with no personal presets, keys, or history.)*
