@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="AntiHuman: Local-First AI Text Cleaner, Fact-Locked Rewriter and Style Studio" width="100%"/>
+<img src="assets/antihuman-banner.svg" alt="AntiHuman: Local-First AI Text Cleaner, Fact-Locked Rewriter and Style Studio" width="100%"/>
 
 <br/>
 
