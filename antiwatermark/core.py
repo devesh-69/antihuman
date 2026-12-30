@@ -119,7 +119,140 @@ LEXICAL_REPLACEMENTS = [
     (r'\badditionally,?\s*', 'Also, '),
     (r'\bIn conclusion,?\s*', 'In short, '),
     (r'\bTo sum up,?\s*', 'In short, '),
+
+    # Expanded plain-English wordy phrases (PlainLanguage.gov / Vale / Hemingway style)
+    (r'\bin the event that\b', 'if'),
+    (r'\bin spite of the fact that\b', 'although'),
+    (r'\bdespite the fact that\b', 'although'),
+    (r'\bregardless of the fact that\b', 'even though'),
+    (r'\bfor the reason that\b', 'because'),
+    (r'\bowing to the fact that\b', 'because'),
+    (r'\bon account of the fact that\b', 'because'),
+    (r'\bgiven the fact that\b', 'because'),
+    (r'\bfor the purpose of\b', 'for'),
+    (r'\bwith the exception of\b', 'except'),
+    (r'\bwith regard to\b', 'about'),
+    (r'\bwith respect to\b', 'about'),
+    (r'\bin regard to\b', 'about'),
+    (r'\bin reference to\b', 'about'),
+    (r'\bin close proximity to\b', 'near'),
+    (r'\bin the absence of\b', 'without'),
+    (r'\bfor all intents and purposes\b', 'practically'),
+    (r'\bin order for\b', 'for'),
+    (r'\bhas the ability to\b', 'can'),
+    (r'\bhave the ability to\b', 'can'),
+    (r'\bhad the ability to\b', 'could'),
+    (r'\bis able to\b', 'can'),
+    (r'\bare able to\b', 'can'),
+    (r'\bwas able to\b', 'could'),
+    (r'\bwere able to\b', 'could'),
+    (r'\bat the present time\b', 'now'),
+    (r'\bat this moment in time\b', 'now'),
+    (r'\bduring the course of\b', 'during'),
+    (r'\buntil such time as\b', 'until'),
+    (r'\bprior to the start of\b', 'before'),
+    (r'\bsubsequent to\b', 'after'),
+    (r'\bin advance of\b', 'before'),
+    (r'\bin the near future\b', 'soon'),
+    (r'\bon a daily basis\b', 'daily'),
+    (r'\bon a weekly basis\b', 'weekly'),
+    (r'\bon a monthly basis\b', 'monthly'),
+    (r'\bon a regular basis\b', 'regularly'),
+    (r'\bin a timely manner\b', 'quickly'),
+    (r'\bin the majority of cases\b', 'usually'),
+    (r'\bfor the most part\b', 'mostly'),
+    (r'\bfrom time to time\b', 'sometimes'),
+    (r'\ba large number of\b', 'many'),
+    (r'\ba number of different\b', 'several'),
+    (r'\ba great deal of\b', 'much'),
+    (r'\ba sufficient number of\b', 'enough'),
+    (r'\ban excessive amount of\b', 'too much'),
+    (r'\bthe vast majority of\b', 'most'),
+    (r'\bmakes a decision\b', 'decides'),
+    (r'\bmade a decision\b', 'decided'),
+    (r'\bmake a decision\b', 'decide'),
+    (r'\bmake a determination of\b', 'determine'),
+    (r'\bmake a determination\b', 'determine'),
+    (r'\bconduct an investigation (?:of|into)\b', 'investigate'),
+    (r'\bconduct an investigation\b', 'investigate'),
+    (r'\bconduct an analysis of\b', 'analyze'),
+    (r'\bconduct an analysis\b', 'analyze'),
+    (r'\bperform an analysis of\b', 'analyze'),
+    (r'\bperform an analysis\b', 'analyze'),
+    (r'\bperform a review of\b', 'review'),
+    (r'\bperform a review\b', 'review'),
+    (r'\bperform a check of\b', 'check'),
+    (r'\bperform a check\b', 'check'),
+    (r'\btake into consideration\b', 'consider'),
+    (r'\btake into account\b', 'consider'),
+    (r'\bgive consideration to\b', 'consider'),
+    (r'\bcome to a conclusion\b', 'conclude'),
+    (r'\breach a conclusion\b', 'conclude'),
+    (r'\bput an end to\b', 'stop'),
+    (r'\bhas a tendency to\b', 'tends to'),
+    (r'\bhave a tendency to\b', 'tend to'),
+    (r'\bprovide assistance to\b', 'help'),
+    (r'\bprovide an explanation (?:of|for)\b', 'explain'),
+    (r'\bprovide an explanation\b', 'explain'),
+    (r'\bmakes use of\b', 'uses'),
+    (r'\bmade use of\b', 'used'),
+    (r'\bmaking use of\b', 'using'),
+    (r'\bmake use of\b', 'use'),
+    (r'\bin addition to this,?\s*', 'Also, '),
+    (r'\bfor this reason,?\s*', 'So '),
+    (r'\bas a consequence,?\s*', 'So '),
+    (r'\bas a matter of fact,?\s*', 'In fact, '),
+    (r'\bfirst and foremost,?\s*', 'First, '),
+    (r'\blast but not least,?\s*', 'Finally, '),
+    (r'\bwhether or not\b', 'whether'),
+    (r'\bevery single\b', 'every'),
+    (r'\bcompletely free of charge\b', 'free'),
+    (r'\bfree of charge\b', 'free'),
+    (r'\bend result\b', 'result'),
+    (r'\bpast history\b', 'history'),
+    (r'\bfuture plans\b', 'plans'),
+    (r'\bfinal outcome\b', 'outcome'),
+    (r'\bclose scrutiny\b', 'scrutiny'),
+    (r'\bcompletely eliminate\b', 'eliminate'),
 ]
+
+# Mechanical grammar safety lists (kept tight to avoid altering legitimate prose or tech terms)
+_DUP_WORD_SKIP = frozenset({'had', 'that', 'ha', 'ho', 'no', 'bye', 'blah', 'very', 'so', 'far'})
+_AN_VOWEL_WORDS = (
+    r'important|essential|open|actual|active|alias|alt|anchor|article|audit|average|'
+    r'early|easy|effective|element|empty|endpoint|entry|error|event|exact|example|'
+    r'existing|extra|honest|hour|icon|ideal|image|index|invalid|issue|item|'
+    r'object|ongoing|option|order|output|overall|update|updated|upload|uploaded'
+)
+_A_CONSONANT_WORDS = (
+    r'major|strong|smooth|complex|complete|detailed|key|good|great|big|small|new|'
+    r'fast|slow|simple|clear|real|full|single|user|unique|useful|unit|universal|'
+    r'uniform|url|URL|plugin|page|site|link|tag|script|file|tool|step|fix|guide|'
+    r'list|check|test|run'
+)
+_PASSIVE_ADJ_SKIP = frozenset({
+    'used', 'based', 'located', 'related', 'required', 'allowed', 'scheduled',
+    'interested', 'involved', 'designed', 'focused', 'needed', 'expected', 'supposed',
+    'married', 'tired', 'excited', 'bored', 'confused', 'worried', 'prepared',
+    'connected', 'listed', 'mentioned', 'included', 'excluded', 'called', 'named',
+    'closed', 'opened', 'retired', 'crowded', 'limited', 'detailed', 'advanced',
+    'experienced', 'qualified', 'satisfied', 'pleased', 'concerned', 'surprised',
+    'shocked', 'committed', 'dedicated', 'devoted', 'equipped', 'furnished',
+    'situated', 'accustomed', 'opposed', 'finished', 'broken', 'frozen', 'open',
+    'green', 'even', 'often'
+})
+_PASSIVE_IRREGULAR = (
+    r'made|done|built|sent|found|shown|kept|set|put|known|seen|told|paid|held|'
+    r'left|lost|brought|caught|taught|thought|written|given|taken|chosen|drawn'
+)
+_PASSIVE_REGEX = re.compile(
+    rf'\b(?:am|is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?([a-z]+(?:ed|en)|{_PASSIVE_IRREGULAR})\b',
+    flags=re.IGNORECASE
+)
+_FLUFF_ADVERB_REGEX = re.compile(
+    r'\b(?:very|really|actually|basically|literally|simply|extremely|highly)\b',
+    flags=re.IGNORECASE
+)
 
 AI_BUZZWORDS_MULTILINGUAL = {
     "English": [
@@ -219,13 +352,19 @@ def normalize_unicode(text: str) -> str:
     text = text.replace('\u2026', '...')
     return text
 
+def _match_leading_case(matched: str, replacement: str) -> str:
+    if matched and replacement and matched[0].isupper() and replacement[0].islower():
+        return replacement[0].upper() + replacement[1:]
+    return replacement
+
 def auto_humanize_prose(text: str) -> Tuple[str, int]:
     replacements_made = 0
     modified_text = text
     for pattern, replacement in LEXICAL_REPLACEMENTS:
-        matches = len(re.findall(pattern, modified_text, flags=re.IGNORECASE))
+        rx = re.compile(pattern, flags=re.IGNORECASE)
+        matches = len(rx.findall(modified_text))
         if matches > 0:
-            modified_text = re.sub(pattern, replacement, modified_text, flags=re.IGNORECASE)
+            modified_text = rx.sub(lambda m, r=replacement: _match_leading_case(m.group(0), r), modified_text)
             replacements_made += matches
     # Replace em dashes (U+2014) outside shielded code/URLs/LaTeX without touching bullets, hyphens, or en dashes
     if '\u2014' in modified_text:
@@ -235,8 +374,26 @@ def auto_humanize_prose(text: str) -> Tuple[str, int]:
         modified_text = re.sub(r'[ \t]*\u2014[ \t]*$', '', modified_text, flags=re.MULTILINE)
         modified_text = re.sub(r'[ \t]*\u2014[ \t]*', ', ', modified_text)
         replacements_made += 1
-    # Clean spacing & punctuation artifacts left by phrase removals (only when edits happened or double spaces exist)
-    modified_text = re.sub(r'\b([Aa]) (?=(?:important|essential|open)\b)', r'\1n ', modified_text)
+    # Duplicate consecutive words (preserve first word's case, skip legitimate doubles like "had had")
+    def _dedup_word(m: re.Match) -> str:
+        nonlocal replacements_made
+        w = m.group(1)
+        if w.lower() in _DUP_WORD_SKIP:
+            return m.group(0)
+        replacements_made += 1
+        return w
+    modified_text = re.sub(r'\b([A-Za-z]+)[ \t]+\1\b', _dedup_word, modified_text, flags=re.IGNORECASE)
+    # Safe a/an agreement on clear vowel-sound and consonant-sound words
+    modified_text, n_an = re.subn(rf'\b([Aa]) (?=(?:{_AN_VOWEL_WORDS})\b)', r'\1n ', modified_text)
+    modified_text, n_a = re.subn(rf'\b([Aa])n (?=(?:{_A_CONSONANT_WORDS})\b)', r'\1 ', modified_text)
+    replacements_made += n_an + n_a
+    # Stray double punctuation (preserves ellipses "...", "e.g.,", "std::vector", "../path")
+    modified_text, n_p1 = re.subn(r',{2,}', ',', modified_text)
+    modified_text, n_p2 = re.subn(r';{2,}', ';', modified_text)
+    modified_text, n_p3 = re.subn(r',\.', '.', modified_text)
+    modified_text, n_p4 = re.subn(r'(?<!\.)\.\.(?=[ \t\n]|$)', '.', modified_text)
+    replacements_made += n_p1 + n_p2 + n_p3 + n_p4
+    # Clean spacing artifacts left by phrase removals
     modified_text = re.sub(r'[ ]{2,}', ' ', modified_text)
     modified_text = re.sub(r'[ ]+([,.;:!?])', r'\1', modified_text)
     modified_text = re.sub(r'\n[ ]+', '\n', modified_text)
@@ -249,6 +406,90 @@ def auto_humanize_prose(text: str) -> Tuple[str, int]:
         modified_text = re.sub(r'(?:^|[.!?]\s+)(?:Also|Still|In short),?\s*$', lambda m: '.' if m.group(0).startswith('.') else '', modified_text)
         modified_text = modified_text.strip()
     return modified_text, replacements_made
+
+def compute_style_hints(sentences: List[str], shielded_text: str) -> List[Dict[str, str]]:
+    """Read-only highlight hints (zero auto-mutation, zero score penalty)."""
+    hints: List[Dict[str, str]] = []
+    if not sentences:
+        return hints
+
+    # 1. Repeated sentence openers (3+ sentences starting with same bigram or word)
+    word_counts: Dict[str, int] = {}
+    bigram_counts: Dict[str, int] = {}
+    opener_display: Dict[str, str] = {}
+    for s in sentences:
+        m = re.match(r'^\s*["\'(\-*•]*\s*([A-Za-z]{2,})(?:\s+([A-Za-z]{2,}))?', s)
+        if not m:
+            continue
+        w1 = m.group(1)
+        w1_key = w1.lower()
+        word_counts[w1_key] = word_counts.get(w1_key, 0) + 1
+        opener_display.setdefault(w1_key, w1)
+        if m.group(2):
+            bg = f"{w1} {m.group(2)}"
+            bg_key = bg.lower()
+            bigram_counts[bg_key] = bigram_counts.get(bg_key, 0) + 1
+            opener_display.setdefault(bg_key, bg)
+
+    top_bigrams = sorted(((k, c) for k, c in bigram_counts.items() if c >= 3), key=lambda x: -x[1])
+    used_first_words = set()
+    for bg_key, count in top_bigrams[:2]:
+        used_first_words.add(bg_key.split()[0])
+        hints.append({
+            'type': 'repeated_opener',
+            'label': f'Repeated opener: "{opener_display[bg_key]}" ({count}×)',
+            'detail': 'Vary how consecutive sentences begin to avoid repetitive rhythm.'
+        })
+    top_words = sorted(
+        ((k, c) for k, c in word_counts.items() if c >= 3 and k not in used_first_words),
+        key=lambda x: -x[1]
+    )
+    for w_key, count in top_words[: max(0, 2 - len(top_bigrams))]:
+        hints.append({
+            'type': 'repeated_opener',
+            'label': f'Repeated opener: "{opener_display[w_key]}" ({count}×)',
+            'detail': 'Vary how consecutive sentences begin to avoid repetitive rhythm.'
+        })
+
+    # 2. Long sentences (>35 words)
+    long_lens = [len(s.split()) for s in sentences if len(s.split()) > 35]
+    if long_lens:
+        if len(long_lens) == 1:
+            lbl = f'Long sentence ({long_lens[0]}w)'
+        else:
+            lbl = f'{len(long_lens)} long sentences (max {max(long_lens)}w)'
+        hints.append({
+            'type': 'long_sentence',
+            'label': lbl,
+            'detail': 'Sentences over 35 words are harder to scan; consider splitting.'
+        })
+
+    # 3. Passive voice estimate (>=2 matches excluding common adjectives)
+    passive_hits = []
+    for m in _PASSIVE_REGEX.finditer(shielded_text):
+        participle = m.group(1).lower()
+        if participle in _PASSIVE_ADJ_SKIP:
+            continue
+        passive_hits.append(m.group(0).strip())
+    if len(passive_hits) >= 2:
+        examples = ', '.join(f'"{p}"' for p in passive_hits[:3])
+        hints.append({
+            'type': 'passive_voice',
+            'label': f'Passive voice ({len(passive_hits)}×)',
+            'detail': f'Consider active voice where the actor matters (e.g. {examples}).'
+        })
+
+    # 4. Fluff intensifier adverbs (>=2 total occurrences)
+    adv_hits = [m.group(0).lower() for m in _FLUFF_ADVERB_REGEX.finditer(shielded_text)]
+    if len(adv_hits) >= 2:
+        uniq = list(dict.fromkeys(adv_hits))
+        hints.append({
+            'type': 'adverbs',
+            'label': f'Fluff adverbs ({len(adv_hits)}×)',
+            'detail': f'Found: {", ".join(uniq)}. Cutting intensifiers tightens prose.'
+        })
+
+    return hints
 
 def compute_heuristic_diagnostics(text: str, shield: ImmunityShield) -> Dict[str, Any]:
     shielded_text = shield.shield(text)
@@ -267,6 +508,7 @@ def compute_heuristic_diagnostics(text: str, shield: ImmunityShield) -> Dict[str
             'burstiness_rating': 'N/A',
             'symmetrical_lists_detected': False,
             'detected_markers': {},
+            'style_hints': [],
             'pattern_risk_level': 'Zero Risk'
         }
 
@@ -327,6 +569,8 @@ def compute_heuristic_diagnostics(text: str, shield: ImmunityShield) -> Dict[str
         else "Low (Monotonous / AI-like cadence)"
     )
 
+    style_hints = compute_style_hints(sentences, shielded_text)
+
     return {
         'human_confidence_pct': round(score, 1),
         'ai_probability_pct': round(100.0 - score, 1),
@@ -338,6 +582,7 @@ def compute_heuristic_diagnostics(text: str, shield: ImmunityShield) -> Dict[str
         'burstiness_rating': burstiness_desc,
         'symmetrical_lists_detected': has_symmetrical_triad,
         'detected_markers': detected_markers,
+        'style_hints': style_hints,
         'pattern_risk_level': pattern_risk
     }
 

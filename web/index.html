@@ -606,6 +606,17 @@
       font-size: 11.5px;
     }
 
+    .chip-hint {
+      padding: 3px 10px;
+      border-radius: var(--r-pill);
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--line);
+      font-weight: 500;
+      font-size: 11.5px;
+      cursor: help;
+    }
+
     /* Calm rounded tabbed sheet below editor */
     .bottom-section {
       max-width: 1164px;
@@ -1870,7 +1881,100 @@
       [/\bmoreover,?\s*/gi, 'Also, '],
       [/\badditionally,?\s*/gi, 'Also, '],
       [/\bIn conclusion,?\s*/gi, 'In short, '],
-      [/\bTo sum up,?\s*/gi, 'In short, ']
+      [/\bTo sum up,?\s*/gi, 'In short, '],
+      [/\bin the event that\b/gi, 'if'],
+      [/\bin spite of the fact that\b/gi, 'although'],
+      [/\bdespite the fact that\b/gi, 'although'],
+      [/\bregardless of the fact that\b/gi, 'even though'],
+      [/\bfor the reason that\b/gi, 'because'],
+      [/\bowing to the fact that\b/gi, 'because'],
+      [/\bon account of the fact that\b/gi, 'because'],
+      [/\bgiven the fact that\b/gi, 'because'],
+      [/\bfor the purpose of\b/gi, 'for'],
+      [/\bwith the exception of\b/gi, 'except'],
+      [/\bwith regard to\b/gi, 'about'],
+      [/\bwith respect to\b/gi, 'about'],
+      [/\bin regard to\b/gi, 'about'],
+      [/\bin reference to\b/gi, 'about'],
+      [/\bin close proximity to\b/gi, 'near'],
+      [/\bin the absence of\b/gi, 'without'],
+      [/\bfor all intents and purposes\b/gi, 'practically'],
+      [/\bin order for\b/gi, 'for'],
+      [/\bhas the ability to\b/gi, 'can'],
+      [/\bhave the ability to\b/gi, 'can'],
+      [/\bhad the ability to\b/gi, 'could'],
+      [/\bis able to\b/gi, 'can'],
+      [/\bare able to\b/gi, 'can'],
+      [/\bwas able to\b/gi, 'could'],
+      [/\bwere able to\b/gi, 'could'],
+      [/\bat the present time\b/gi, 'now'],
+      [/\bat this moment in time\b/gi, 'now'],
+      [/\bduring the course of\b/gi, 'during'],
+      [/\buntil such time as\b/gi, 'until'],
+      [/\bprior to the start of\b/gi, 'before'],
+      [/\bsubsequent to\b/gi, 'after'],
+      [/\bin advance of\b/gi, 'before'],
+      [/\bin the near future\b/gi, 'soon'],
+      [/\bon a daily basis\b/gi, 'daily'],
+      [/\bon a weekly basis\b/gi, 'weekly'],
+      [/\bon a monthly basis\b/gi, 'monthly'],
+      [/\bon a regular basis\b/gi, 'regularly'],
+      [/\bin a timely manner\b/gi, 'quickly'],
+      [/\bin the majority of cases\b/gi, 'usually'],
+      [/\bfor the most part\b/gi, 'mostly'],
+      [/\bfrom time to time\b/gi, 'sometimes'],
+      [/\ba large number of\b/gi, 'many'],
+      [/\ba number of different\b/gi, 'several'],
+      [/\ba great deal of\b/gi, 'much'],
+      [/\ba sufficient number of\b/gi, 'enough'],
+      [/\ban excessive amount of\b/gi, 'too much'],
+      [/\bthe vast majority of\b/gi, 'most'],
+      [/\bmakes a decision\b/gi, 'decides'],
+      [/\bmade a decision\b/gi, 'decided'],
+      [/\bmake a decision\b/gi, 'decide'],
+      [/\bmake a determination of\b/gi, 'determine'],
+      [/\bmake a determination\b/gi, 'determine'],
+      [/\bconduct an investigation (?:of|into)\b/gi, 'investigate'],
+      [/\bconduct an investigation\b/gi, 'investigate'],
+      [/\bconduct an analysis of\b/gi, 'analyze'],
+      [/\bconduct an analysis\b/gi, 'analyze'],
+      [/\bperform an analysis of\b/gi, 'analyze'],
+      [/\bperform an analysis\b/gi, 'analyze'],
+      [/\bperform a review of\b/gi, 'review'],
+      [/\bperform a review\b/gi, 'review'],
+      [/\bperform a check of\b/gi, 'check'],
+      [/\bperform a check\b/gi, 'check'],
+      [/\btake into consideration\b/gi, 'consider'],
+      [/\btake into account\b/gi, 'consider'],
+      [/\bgive consideration to\b/gi, 'consider'],
+      [/\bcome to a conclusion\b/gi, 'conclude'],
+      [/\breach a conclusion\b/gi, 'conclude'],
+      [/\bput an end to\b/gi, 'stop'],
+      [/\bhas a tendency to\b/gi, 'tends to'],
+      [/\bhave a tendency to\b/gi, 'tend to'],
+      [/\bprovide assistance to\b/gi, 'help'],
+      [/\bprovide an explanation (?:of|for)\b/gi, 'explain'],
+      [/\bprovide an explanation\b/gi, 'explain'],
+      [/\bmakes use of\b/gi, 'uses'],
+      [/\bmade use of\b/gi, 'used'],
+      [/\bmaking use of\b/gi, 'using'],
+      [/\bmake use of\b/gi, 'use'],
+      [/\bin addition to this,?\s*/gi, 'Also, '],
+      [/\bfor this reason,?\s*/gi, 'So '],
+      [/\bas a consequence,?\s*/gi, 'So '],
+      [/\bas a matter of fact,?\s*/gi, 'In fact, '],
+      [/\bfirst and foremost,?\s*/gi, 'First, '],
+      [/\blast but not least,?\s*/gi, 'Finally, '],
+      [/\bwhether or not\b/gi, 'whether'],
+      [/\bevery single\b/gi, 'every'],
+      [/\bcompletely free of charge\b/gi, 'free'],
+      [/\bfree of charge\b/gi, 'free'],
+      [/\bend result\b/gi, 'result'],
+      [/\bpast history\b/gi, 'history'],
+      [/\bfuture plans\b/gi, 'plans'],
+      [/\bfinal outcome\b/gi, 'outcome'],
+      [/\bclose scrutiny\b/gi, 'scrutiny'],
+      [/\bcompletely eliminate\b/gi, 'eliminate']
     ];
 
     const AI_BUZZWORDS = [
@@ -2058,6 +2162,111 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
       }
     }
 
+    const DUP_WORD_SKIP = new Set(['had', 'that', 'ha', 'ho', 'no', 'bye', 'blah', 'very', 'so', 'far']);
+    const AN_VOWEL_RX = /\b([Aa]) (?=(?:important|essential|open|actual|active|alias|alt|anchor|article|audit|average|early|easy|effective|element|empty|endpoint|entry|error|event|exact|example|existing|extra|honest|hour|icon|ideal|image|index|invalid|issue|item|object|ongoing|option|order|output|overall|update|updated|upload|uploaded)\b)/g;
+    const A_CONSONANT_RX = /\b([Aa])n (?=(?:major|strong|smooth|complex|complete|detailed|key|good|great|big|small|new|fast|slow|simple|clear|real|full|single|user|unique|useful|unit|universal|uniform|url|URL|plugin|page|site|link|tag|script|file|tool|step|fix|guide|list|check|test|run)\b)/g;
+    const PASSIVE_ADJ_SKIP = new Set([
+      'used', 'based', 'located', 'related', 'required', 'allowed', 'scheduled',
+      'interested', 'involved', 'designed', 'focused', 'needed', 'expected', 'supposed',
+      'married', 'tired', 'excited', 'bored', 'confused', 'worried', 'prepared',
+      'connected', 'listed', 'mentioned', 'included', 'excluded', 'called', 'named',
+      'closed', 'opened', 'retired', 'crowded', 'limited', 'detailed', 'advanced',
+      'experienced', 'qualified', 'satisfied', 'pleased', 'concerned', 'surprised',
+      'shocked', 'committed', 'dedicated', 'devoted', 'equipped', 'furnished',
+      'situated', 'accustomed', 'opposed', 'finished', 'broken', 'frozen', 'open',
+      'green', 'even', 'often'
+    ]);
+    const PASSIVE_RX = /\b(?:am|is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?([a-z]+(?:ed|en)|made|done|built|sent|found|shown|kept|set|put|known|seen|told|paid|held|left|lost|brought|caught|taught|thought|written|given|taken|chosen|drawn)\b/gi;
+    const FLUFF_ADVERB_RX = /\b(?:very|really|actually|basically|literally|simply|extremely|highly)\b/gi;
+
+    function matchLeadingCase(matched, replacement) {
+      if (matched && replacement && matched[0] !== matched[0].toLowerCase() && replacement[0] !== replacement[0].toUpperCase()) {
+        return replacement[0].toUpperCase() + replacement.slice(1);
+      }
+      return replacement;
+    }
+
+    function computeStyleHintsClient(sentences, text) {
+      const hints = [];
+      if (!sentences.length) return hints;
+
+      const wordCounts = {};
+      const bigramCounts = {};
+      const display = {};
+      sentences.forEach(s => {
+        const m = s.match(/^\s*["'(\-*•]*\s*([A-Za-z]{2,})(?:\s+([A-Za-z]{2,}))?/);
+        if (!m) return;
+        const w1 = m[1], k1 = w1.toLowerCase();
+        wordCounts[k1] = (wordCounts[k1] || 0) + 1;
+        if (!display[k1]) display[k1] = w1;
+        if (m[2]) {
+          const bg = `${w1} ${m[2]}`, kbg = bg.toLowerCase();
+          bigramCounts[kbg] = (bigramCounts[kbg] || 0) + 1;
+          if (!display[kbg]) display[kbg] = bg;
+        }
+      });
+
+      const topBigrams = Object.entries(bigramCounts).filter(([, c]) => c >= 3).sort((a, b) => b[1] - a[1]);
+      const usedFirst = new Set();
+      topBigrams.slice(0, 2).forEach(([k, c]) => {
+        usedFirst.add(k.split(' ')[0]);
+        hints.push({
+          type: 'repeated_opener',
+          label: `Repeated opener: "${display[k]}" (${c}×)`,
+          detail: 'Vary how consecutive sentences begin to avoid repetitive rhythm.'
+        });
+      });
+      if (hints.length < 2) {
+        Object.entries(wordCounts)
+          .filter(([k, c]) => c >= 3 && !usedFirst.has(k))
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 2 - hints.length)
+          .forEach(([k, c]) => {
+            hints.push({
+              type: 'repeated_opener',
+              label: `Repeated opener: "${display[k]}" (${c}×)`,
+              detail: 'Vary how consecutive sentences begin to avoid repetitive rhythm.'
+            });
+          });
+      }
+
+      const longLens = sentences.map(s => s.split(/\s+/).length).filter(n => n > 35);
+      if (longLens.length) {
+        hints.push({
+          type: 'long_sentence',
+          label: longLens.length === 1 ? `Long sentence (${longLens[0]}w)` : `${longLens.length} long sentences (max ${Math.max(...longLens)}w)`,
+          detail: 'Sentences over 35 words are harder to scan; consider splitting.'
+        });
+      }
+
+      const passiveHits = [];
+      let pm;
+      PASSIVE_RX.lastIndex = 0;
+      while ((pm = PASSIVE_RX.exec(text)) !== null) {
+        if (PASSIVE_ADJ_SKIP.has(pm[1].toLowerCase())) continue;
+        passiveHits.push(pm[0].trim());
+      }
+      if (passiveHits.length >= 2) {
+        const examples = passiveHits.slice(0, 3).map(p => `"${p}"`).join(', ');
+        hints.push({
+          type: 'passive_voice',
+          label: `Passive voice (${passiveHits.length}×)`,
+          detail: `Consider active voice where the actor matters (e.g. ${examples}).`
+        });
+      }
+
+      const advMatches = text.match(FLUFF_ADVERB_RX) || [];
+      if (advMatches.length >= 2) {
+        const uniq = [...new Set(advMatches.map(x => x.toLowerCase()))];
+        hints.push({
+          type: 'adverbs',
+          label: `Fluff adverbs (${advMatches.length}×)`,
+          detail: `Found: ${uniq.join(', ')}. Cutting intensifiers tightens prose.`
+        });
+      }
+      return hints;
+    }
+
     function sanitizeClient(raw, shouldHumanize) {
       const shield = new ImmunityShield();
       let text = raw;
@@ -2080,8 +2289,27 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
       let clichesCount = 0;
       if (shouldHumanize) {
         LEXICAL_REPLACEMENTS.forEach(([pattern, replacement]) => {
-          text = text.replace(pattern, () => { clichesCount++; return replacement; });
+          text = text.replace(pattern, (m) => { clichesCount++; return matchLeadingCase(m, replacement); });
         });
+        if (text.includes('\u2014')) {
+          text = text.replace(/^([ \t]*)\u2014[ \t]+/gm, '$1- ')
+            .replace(/([,:;.(])[ \t]*\u2014[ \t]*/g, '$1 ')
+            .replace(/[ \t]*\u2014[ \t]*([,.;:!?)])/g, '$1')
+            .replace(/[ \t]*\u2014[ \t]*$/gm, '')
+            .replace(/[ \t]*\u2014[ \t]*/g, ', ');
+          clichesCount++;
+        }
+        text = text.replace(/\b([A-Za-z]+)[ \t]+\1\b/gi, (m, w) => {
+          if (DUP_WORD_SKIP.has(w.toLowerCase())) return m;
+          clichesCount++;
+          return w;
+        });
+        text = text.replace(AN_VOWEL_RX, (_, a) => { clichesCount++; return `${a}n `; });
+        text = text.replace(A_CONSONANT_RX, (_, a) => { clichesCount++; return `${a} `; });
+        text = text.replace(/,{2,}/g, () => { clichesCount++; return ','; });
+        text = text.replace(/;{2,}/g, () => { clichesCount++; return ';'; });
+        text = text.replace(/,\./g, () => { clichesCount++; return '.'; });
+        text = text.replace(/(?<!\.)\.\.(?=[ \t\n]|$)/g, () => { clichesCount++; return '.'; });
         text = text.replace(/[ ]{2,}/g, ' ').replace(/[ ]+([,.;:!?])/g, '$1').replace(/ +\n/g, '\n').replace(/\n +/g, '\n').replace(/\n{3,}/g, '\n\n');
         if (clichesCount > 0) {
           text = text.replace(/^([a-z])/, m => m.toUpperCase()).replace(/(?<!\.\.)([.!?]\s+)([a-z])/g, (_, a, b) => a + b.toUpperCase()).replace(/(?:^|[.!?]\s+)(?:Also|Still|In short),?\s*$/g, m => m.startsWith('.') ? '.' : '').trim();
@@ -2092,7 +2320,7 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
 
     function analyzeClient(text) {
       const sentences = text.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
-      if (sentences.length === 0) return { score: 100, risk: 'Low', markers: [], sentenceCount: 0 };
+      if (sentences.length === 0) return { score: 100, risk: 'Low', markers: [], styleHints: [], sentenceCount: 0 };
       const counts = sentences.map(s => s.split(/\s+/).length);
       const avg = counts.reduce((a, b) => a + b, 0) / counts.length;
       const variance = counts.length > 1
@@ -2105,6 +2333,7 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
         if (m) m.forEach(x => detected.push(x.toLowerCase()));
       });
       const uniqueMarkers = [...new Set(detected)];
+      const styleHints = computeStyleHintsClient(sentences, text);
       let score = 100;
       if (stdDev < 3.5) score -= 35;
       else if (stdDev < 6.0) score -= 20;
@@ -2115,8 +2344,21 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
         score,
         risk: score < 40 ? 'High' : score < 70 ? 'Moderate' : 'Low',
         markers: uniqueMarkers,
+        styleHints,
         sentenceCount: sentences.length
       };
+    }
+
+    function renderMarkersAndHints(markers, styleHints = []) {
+      const markersRow = document.getElementById('markersRow');
+      if (!markersRow) return;
+      const markerHtml = markers.length === 0
+        ? '<span style="color: var(--ok); font-weight: 600; display: inline-flex; align-items: center; gap: 5px;"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>No remaining markers</span>'
+        : '<strong>Markers:</strong> ' + markers.map(m => `<span class="chip">${escapeHtml(m)}</span>`).join('');
+      const hintsHtml = (Array.isArray(styleHints) && styleHints.length > 0)
+        ? styleHints.map(h => `<span class="chip-hint" title="${escapeHtml(h.detail || '')}">${escapeHtml(h.label || '')}</span>`).join('')
+        : '';
+      markersRow.innerHTML = markerHtml + hintsHtml;
     }
 
     function escapeHtml(str) {
@@ -3725,10 +3967,7 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
       if (job.two_pass_note) {
         document.getElementById('statusText').innerHTML += ` <span class="hint-text" style="margin-left:6px;">· ${escapeHtml(job.two_pass_note)}</span>`;
       }
-      const markersRow = document.getElementById('markersRow');
-      markersRow.innerHTML = markers.length === 0
-        ? '<span style="color: var(--ok); font-weight: 600; display: inline-flex; align-items: center; gap: 5px;"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>No remaining markers</span>'
-        : '<strong>Markers:</strong> ' + markers.map(m => `<span class="chip">${escapeHtml(m)}</span>`).join('');
+      renderMarkersAndHints(markers, d.style_hints ?? stats.styleHints ?? []);
 
       stopPollingUi();
       loadAndRenderAnalytics();
@@ -4381,7 +4620,7 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
         }
       }
 
-      let finalCleaned = '', invisCount = 0, clichesCount = 0, score = 100, risk = 'Low', sentenceCount = 0, markers = [], elapsedMs = performance.now() - t0;
+      let finalCleaned = '', invisCount = 0, clichesCount = 0, score = 100, risk = 'Low', sentenceCount = 0, markers = [], styleHints = [], elapsedMs = performance.now() - t0;
       if (responseData) {
         if (responseData.usage) recordUsage(responseData.usage);
         finalCleaned = responseData.text ?? '';
@@ -4392,12 +4631,13 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
         risk = d.pattern_risk_level ?? d.pattern_risk ?? 'Low';
         sentenceCount = d.sentence_count ?? 0;
         markers = normalizeMarkers(d.detected_markers);
+        styleHints = Array.isArray(d.style_hints) ? d.style_hints : [];
         elapsedMs = responseData.processing_time_ms ?? elapsedMs;
       } else {
         const res = sanitizeClient(text, humanize);
         finalCleaned = res.cleaned; invisCount = res.invisCount; clichesCount = res.clichesCount;
         const stats = analyzeClient(finalCleaned);
-        score = stats.score; risk = stats.risk; sentenceCount = stats.sentenceCount; markers = stats.markers;
+        score = stats.score; risk = stats.risk; sentenceCount = stats.sentenceCount; markers = stats.markers; styleHints = stats.styleHints || [];
       }
 
       outputEl.value = finalCleaned;
@@ -4424,10 +4664,7 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
       document.getElementById('statRisk').textContent = risk;
       renderFactsMetric(text, finalCleaned);
 
-      const markersRow = document.getElementById('markersRow');
-      markersRow.innerHTML = markers.length === 0
-        ? '<span style="color: var(--ok); font-weight: 600; display: inline-flex; align-items: center; gap: 5px;"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>No remaining markers</span>'
-        : '<strong>Markers:</strong> ' + markers.map(m => `<span class="chip">${escapeHtml(m)}</span>`).join('');
+      renderMarkersAndHints(markers, styleHints);
 
       // Record analytics locally if server didn't already persist this run
       if (!serverAvailable) {
