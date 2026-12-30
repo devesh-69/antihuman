@@ -68,3 +68,41 @@ def test_strip_em_dashes_preserves_bullets_hyphens_and_en_dashes():
     assert "- Leading dash bullet" in res
     assert "Keep this line clean." in res
 
+
+def test_strip_var_markers_removes_leaked_instruction_echo():
+    leaked = (
+        "Variation 1: Everyday plain English following source order, zero slang, perfect grammar and spelling.\n"
+        "Technical SEO covers crawl budget, site speed, and schema markup."
+    )
+    assert aw_app._strip_var_markers(leaked) == "Technical SEO covers crawl budget, site speed, and schema markup."
+
+    leaked_prefix = "- Variation 1: Technical SEO uses crawl budget and schema markup."
+    assert aw_app._strip_var_markers(leaked_prefix) == "Technical SEO uses crawl budget and schema markup."
+
+
+def test_verify_facts_ignores_common_prose_hyphenated_words():
+    src = "In today's fast-paced digital landscape, technical SEO handles crawl budget and data-nosnippet."
+    out = "Technical SEO handles crawl budget and data-nosnippet."
+    res = aw_app._verify_facts(src, out)
+    assert res["total"] == 1
+    assert res["kept"] == 1
+    assert res["ok"] is True
+
+
+def test_fast_clean_handles_ai_seo_sample_cleanly():
+    from antiwatermark.core import clean_text
+
+    sample = (
+        "In today's fast-paced digital landscape, technical SEO plays a crucial role — "
+        "delving into crawl budget, site speed, and schema markup to unlock seamless organic growth. "
+        "Furthermore, leveraging robust internal linking elevates your content tapestry."
+    )
+    cleaned, sc = clean_text(sample, humanize=True)
+    for bad in ("delving", "crucial", "unlock", "seamless", "robust", "elevates", "tapestry", "furthermore", "\u2014", "a important"):
+        assert bad not in cleaned.lower(), f"Found leftover '{bad}' in: {cleaned}"
+    assert "crawl budget" in cleaned
+    assert "site speed" in cleaned
+    assert "schema markup" in cleaned
+    assert sc["cliches_replaced"] >= 8
+
+

@@ -40,8 +40,14 @@ LEXICAL_REPLACEMENTS = [
     (r'\bNeedless to say,?\s*', ''),
 
     # Classic AI cliché phrases
-    (r'\bdelve(s|d|ing)? into\b', 'explore'),
-    (r'\bdelve(s|d|ing)?\b', 'examine'),
+    (r"\b[Ii]n today'?s fast-paced digital landscape,?\s*", ''),
+    (r"\b[Ii]n today'?s (?:fast-paced|ever-evolving|digital) (?:world|landscape),?\s*", ''),
+    (r'\bfast-paced digital landscape\b', 'modern web'),
+    (r'\bdigital landscape\b', 'web'),
+    (r'\bdelving into\b', 'exploring'),
+    (r'\bdelv(?:e|es|ed) into\b', 'explore'),
+    (r'\bdelving\b', 'looking'),
+    (r'\bdelv(?:e|es|ed)\b', 'examine'),
     (r'\brich tapestry of\b', 'mix of'),
     (r'\btapestry of\b', 'blend of'),
     (r'\btapestry\b', 'mix'),
@@ -52,22 +58,33 @@ LEXICAL_REPLACEMENTS = [
     (r'\bmultifaceted\b', 'complex'),
     (r'\bholistic\b', 'complete'),
     (r'\bbeacon of\b', 'model for'),
-    (r'\bfoster(ing)?\b', 'supporting'),
+    (r'\bfoster(?:s|ed|ing)?\b', 'support'),
     (r'\bnuanced\b', 'detailed'),
     (r'\bunderscores\b', 'highlights'),
     (r'\bunderscore\b', 'highlight'),
     (r'\bpivotal\b', 'key'),
     (r'\bparamount\b', 'essential'),
     (r'\bplays a (?:crucial|pivotal|critical) role in\b', 'matters for'),
-    (r'\bcrucial role\b', 'important role'),
+    (r'\ba crucial role\b', 'a major role'),
+    (r'\bcrucial role\b', 'major role'),
     (r'\bcrucial\b', 'important'),
     (r'\bgame-changer\b', 'major upgrade'),
-    (r'\brevolutioniz(e|es|ed|ing)\b', 'changes'),
+    (r'\brevolutioniz(?:e|es|ed|ing)\b', 'changes'),
     (r'\bseamlessly\b', 'smoothly'),
+    (r'\bseamless\b', 'smooth'),
+    (r'\brobust\b', 'strong'),
+    (r'\bunlocks\b', 'gets'),
+    (r'\bunlocked\b', 'opened'),
+    (r'\bunlocking\b', 'opening'),
+    (r'\bunlock\b', 'get'),
+    (r'\belevates\b', 'improves'),
+    (r'\belevated\b', 'improved'),
+    (r'\belevating\b', 'improving'),
+    (r'\belevate\b', 'improve'),
     (r'\bintertwined\b', 'connected'),
-    (r'\bharness(ing)? the power of\b', 'using'),
-    (r'\bunleash(ing)?\b', 'using'),
-    (r'\bsupercharg(e|es|ed|ing)\b', 'speeding up'),
+    (r'\bharness(?:ing)? the power of\b', 'using'),
+    (r'\bunleash(?:ing)?\b', 'using'),
+    (r'\bsupercharg(?:e|es|ed|ing)\b', 'speeding up'),
     (r'\blet\'?s unpack\b', 'looking at'),
     (r'\bdive deep into\b', 'examine'),
     (r'\bdive into\b', 'explore'),
@@ -106,7 +123,7 @@ LEXICAL_REPLACEMENTS = [
 
 AI_BUZZWORDS_MULTILINGUAL = {
     "English": [
-        r'\bdelve(s|d|ing)?\b', r'\btapestry\b', r'\btestament\b', r'\bmultifaceted\b',
+        r'\bdelv(?:e|es|ed|ing)\b', r'\btapestry\b', r'\btestament\b', r'\bmultifaceted\b',
         r'\bholistic\b', r'\bbeacon\b', r'\bfoster(s|ed|ing)?\b', r'\bnuanced\b',
         r'\bunderscores?\b', r'\bpivotal\b', r'\bparamount\b', r'\bcrucial role\b',
         r'\bin conclusion\b', r'\bfurthermore\b', r'\bmoreover\b', r'\bintertwined\b',
@@ -210,7 +227,16 @@ def auto_humanize_prose(text: str) -> Tuple[str, int]:
         if matches > 0:
             modified_text = re.sub(pattern, replacement, modified_text, flags=re.IGNORECASE)
             replacements_made += matches
+    # Replace em dashes (U+2014) outside shielded code/URLs/LaTeX without touching bullets, hyphens, or en dashes
+    if '\u2014' in modified_text:
+        modified_text = re.sub(r'(?m)^([ \t]*)\u2014[ \t]+', r'\1- ', modified_text)
+        modified_text = re.sub(r'([,:;.(])[ \t]*\u2014[ \t]*', r'\1 ', modified_text)
+        modified_text = re.sub(r'[ \t]*\u2014[ \t]*([,.;:!?)])', r'\1', modified_text)
+        modified_text = re.sub(r'[ \t]*\u2014[ \t]*$', '', modified_text, flags=re.MULTILINE)
+        modified_text = re.sub(r'[ \t]*\u2014[ \t]*', ', ', modified_text)
+        replacements_made += 1
     # Clean spacing & punctuation artifacts left by phrase removals (only when edits happened or double spaces exist)
+    modified_text = re.sub(r'\b([Aa]) (?=(?:important|essential|open)\b)', r'\1n ', modified_text)
     modified_text = re.sub(r'[ ]{2,}', ' ', modified_text)
     modified_text = re.sub(r'[ ]+([,.;:!?])', r'\1', modified_text)
     modified_text = re.sub(r'\n[ ]+', '\n', modified_text)

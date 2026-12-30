@@ -181,8 +181,17 @@ def _verify_facts(source_text, output_text):
     for m in re.findall(r'\br/[A-Za-z0-9_]+\b', src):
         _add(m)
     # Hyphenated or dotted technical terms (data-nosnippet, robots.txt, max-image-preview)
+    _PROSE_HYPHEN_SKIP = {
+        'click-through', 'well-known', 'long-term', 'short-term', 'high-quality', 'low-cost',
+        'real-time', 'non-native', 'self-hosted', 'fast-paced', 'ever-evolving', 'game-changer',
+        'game-changing', 'cutting-edge', 'next-gen', 'world-class', 'best-in-class', 'hands-on',
+        'step-by-step', 'end-to-end', 'built-in', 'up-to-date', 'full-time', 'part-time',
+        'open-source', 'user-friendly', 'well-designed', 'well-structured', 'large-scale',
+        'day-to-day', 'all-in-one', 'data-driven', 'high-level', 'long-form', 'short-form',
+        'last-minute', 'non-refundable', 'pre-existing', 'in-depth', 'cross-platform',
+    }
     for m in re.findall(r'\b[a-zA-Z]+(?:[-_][a-zA-Z0-9]+)+\b', src):
-        if m.lower() not in ('click-through', 'well-known', 'long-term', 'short-term', 'high-quality', 'low-cost', 'real-time', 'non-native', 'self-hosted'):
+        if m.lower() not in _PROSE_HYPHEN_SKIP:
             _add(m)
     for m in re.findall(r'\b[a-zA-Z0-9]+\.(?:txt|xml|html|htm|js|css|json|md|csv|pdf|docx|py|com|org|dev|ai|io)\b', src):
         _add(m)
@@ -811,44 +820,46 @@ def _variation_instruction(num_vars, preset='general'):
 
     if key == 'practitioner':
         var_specs = (
-            "- Variation 1: Direct answer or root cause first, plain practitioner tone.\n"
-            "- Variation 2: Uneven rhythm — mix one short blunt sentence (4–7 words) with medium and longer lines.\n"
-            "- Variation 3: Plain teammate explanation (crisp, direct voice).\n"
-            "- Variation 4: Outcome/consequence-first order — lead with what happens, then give the fix."
+            "1) Direct answer or root cause first, plain practitioner tone.\n"
+            "2) Uneven rhythm mixing a short sentence with medium and longer lines.\n"
+            "3) Plain teammate explanation (crisp, direct voice).\n"
+            "4) Outcome-first order, leading with what happens and then the fix."
         )
     elif key == 'business':
         var_specs = (
-            "- Variation 1: BLUF — main takeaway, decision, or request in line 1, then concise support.\n"
-            "- Variation 2: Scannable rhythm — short main point paired with concrete supporting detail.\n"
-            "- Variation 3: Plain executive English — direct, active voice, zero buzzwords.\n"
-            "- Variation 4: Minto/SCQA order — brief context, the issue, then the clear action."
+            "1) Main takeaway, decision, or request in line 1, then concise support.\n"
+            "2) Scannable rhythm pairing a short main point with concrete detail.\n"
+            "3) Plain executive English in active voice, zero buzzwords.\n"
+            "4) Context, then the issue, then the clear action."
         )
     elif key == 'academic':
         var_specs = (
-            "- Variation 1: Natural scholarly flow matching the source's order and citations.\n"
-            "- Variation 2: Varied sentence lengths and clause structure (formal, zero contractions).\n"
-            "- Variation 3: Plainer analytical verbs with calibrated hedging.\n"
-            "- Variation 4: Slightly reordered emphasis across existing evidence (no outcome-first blog style)."
+            "1) Natural scholarly flow matching the source's order and citations.\n"
+            "2) Varied sentence lengths and clause structure (formal, zero contractions).\n"
+            "3) Plainer analytical verbs with calibrated hedging.\n"
+            "4) Slightly reordered emphasis across existing evidence."
         )
     elif key == 'casual':
         var_specs = (
-            "- Variation 1: Everyday plain English following source order, zero slang, perfect grammar and spelling.\n"
-            "- Variation 2: Natural daily rhythm — mix short, medium, and slightly longer sentences.\n"
-            "- Variation 3: Clear spoken phrasing — like explaining plainly across a table (clean grammar).\n"
-            "- Variation 4: Fresh daily-use wording with varied sentence openings (no forced outcome-first)."
+            "1) Everyday plain English following source order, zero slang, clean grammar.\n"
+            "2) Natural daily rhythm mixing short, medium, and slightly longer sentences.\n"
+            "3) Clear spoken phrasing as if explaining plainly across a table.\n"
+            "4) Fresh daily-use wording with varied sentence openings."
         )
     else:
         var_specs = (
-            "- Variation 1: Natural flow following the source's order in the preset's voice.\n"
-            "- Variation 2: Uneven human rhythm — mix short, medium, and longer sentences.\n"
-            "- Variation 3: Fresh everyday phrasing in the exact same preset register.\n"
-            "- Variation 4: Lightly varied sentence grouping/flow (no forced outcome-first)."
+            "1) Natural flow following the source's order in the preset's voice.\n"
+            "2) Uneven human rhythm mixing short, medium, and longer sentences.\n"
+            "3) Fresh everyday phrasing in the exact same preset register.\n"
+            "4) Lightly varied sentence grouping and flow."
         )
 
     return (
         f"\n{human_craft}\n{example}\n"
-        f"OUTPUT FORMAT: Return EXACTLY {num_vars} genuinely DIFFERENT rewrites of the user text, separated ONLY by these exact lines (no intro, no commentary):\n"
+        f"OUTPUT FORMAT: Return EXACTLY {num_vars} genuinely DIFFERENT rewrites of the user text, separated ONLY by the exact delimiter lines below.\n"
+        f"Angles to use (NEVER echo these labels or descriptions in your output):\n"
         f"{var_specs}\n"
+        "Delimiters:\n"
         + "\n".join(f"<<<AW_VAR_{i}>>>" for i in range(1, num_vars + 1))
     )
 
@@ -874,9 +885,22 @@ def _strip_spurious_backticks(source_text, output_text):
 
 
 def _strip_var_markers(text):
-    """Remove any leftover AW_VAR delimiter tags emitted by LLMs (even malformed 1–4 bracket variants)."""
+    """Remove any leftover AW_VAR tags and leaked 'Variation N:' labels/instruction echoes."""
     cleaned = re.sub(r'(?:^|\n)\s*(?:\*\*)?<{0,4}\s*AW_VAR_\d+\s*>{0,4}(?:\*\*)?\s*(?=\n|$)', '\n', text or '')
     cleaned = re.sub(r'<{1,4}\s*AW_VAR_\d+\s*>{1,4}', '', cleaned)
+    # Drop leaked instruction-echo line like "Variation 1: Everyday plain English following source order..."
+    cleaned = re.sub(
+        r'^\s*[-*•]?\s*(?:\*\*)?(?:Variation|Rewrite|Option|Draft)\s+\d+(?:\*\*)?\s*[:.\-]\s*'
+        r'(?:Everyday plain English|Natural (?:daily |scholarly )?(?:rhythm|flow)|Clear spoken phrasing|'
+        r'Fresh (?:daily-use|everyday)|Direct answer|Uneven (?:human )?rhythm|Plain (?:teammate|executive)|'
+        r'Outcome|Main takeaway|BLUF|Scannable rhythm|Minto|Context,\s*then|Varied sentence|Plainer analytical|'
+        r'Slightly reordered|Lightly varied)[^\n]*\n+',
+        '',
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    # Strip bare leading "- Variation 1: " / "Variation 1: " prefix right before prose
+    cleaned = re.sub(r'^\s*[-*•]?\s*(?:\*\*)?Variation\s+\d+(?:\*\*)?\s*[:.\-]\s*', '', cleaned, flags=re.IGNORECASE)
     return cleaned.strip()
 
 
@@ -1762,7 +1786,7 @@ class AntiwatermarkHandler(http.server.SimpleHTTPRequestHandler):
         data = self._read_json_body()
         raw_text = data.get('text', '')
         provider = (data.get('provider') or 'ollama').lower()
-        model = data.get('model', 'llama3.2')
+        model = (data.get('model') or '').strip() or ('llama3.2' if provider == 'ollama' else '')
         temperature = float(data.get('temperature', 0.95))
         timeout = float(data.get('timeout', 60.0))
         domain = data.get('domain', 'general')
@@ -1910,8 +1934,9 @@ class AntiwatermarkHandler(http.server.SimpleHTTPRequestHandler):
             min_w = max(src_words + 15, round(src_words * 1.30))
             max_w = max(min_w + 15, round(src_words * 1.60))
             length_instruction = (
-                f"LENGTH TARGET (STRICT): Source has {src_words} words ({src_paras} paragraph(s)). "
-                f"Output strictly between {min_w} and {max_w} words. Expand with clear mechanics and context; no fake facts or AI fluff."
+                f"LENGTH TARGET (HIGH PRIORITY): Source has {src_words} words ({src_paras} paragraph(s)). "
+                f"Each variation MUST be longer than the source: strictly between {min_w} and {max_w} words. "
+                f"Do NOT summarize or shrink it. Explain briefly why each point matters in plain practical detail (no invented numbers, URLs, or AI fluff)."
             )
             max_tokens = min(8192, max(1536, round(max_w * 3.0)))
         else:
@@ -2019,7 +2044,7 @@ class AntiwatermarkHandler(http.server.SimpleHTTPRequestHandler):
             rv = _strip_em_dashes(rv)
             unsh = shield.unshield(rv)
             unsh = _strip_spurious_backticks(raw_text, unsh)
-            cv, sc = clean_text(unsh, humanize=True)
+            cv, sc = clean_text(unsh, humanize=False)
             cleaned_vars.append(cv)
             if not scorecard:
                 scorecard = sc

@@ -1794,8 +1794,14 @@
       [/\bIt is worth noting that\s*/gi, ''],
       [/\bKeep in mind that\s*/gi, ''],
       [/\bNeedless to say,?\s*/gi, ''],
-      [/\bdelve(s|d|ing)? into\b/gi, 'explore'],
-      [/\bdelve(s|d|ing)?\b/gi, 'examine'],
+      [/\b[Ii]n today'?s fast-paced digital landscape,?\s*/g, ''],
+      [/\b[Ii]n today'?s (?:fast-paced|ever-evolving|digital) (?:world|landscape),?\s*/g, ''],
+      [/\bfast-paced digital landscape\b/gi, 'modern web'],
+      [/\bdigital landscape\b/gi, 'web'],
+      [/\bdelving into\b/gi, 'exploring'],
+      [/\bdelv(?:e|es|ed) into\b/gi, 'explore'],
+      [/\bdelving\b/gi, 'looking'],
+      [/\bdelv(?:e|es|ed)\b/gi, 'examine'],
       [/\brich tapestry of\b/gi, 'mix of'],
       [/\btapestry of\b/gi, 'blend of'],
       [/\btapestry\b/gi, 'mix'],
@@ -1813,11 +1819,22 @@
       [/\bpivotal\b/gi, 'key'],
       [/\bparamount\b/gi, 'essential'],
       [/\bplays a (?:crucial|pivotal|critical) role in\b/gi, 'matters for'],
-      [/\bcrucial role\b/gi, 'important role'],
+      [/\ba crucial role\b/gi, 'a major role'],
+      [/\bcrucial role\b/gi, 'major role'],
       [/\bcrucial\b/gi, 'important'],
       [/\bgame-changer\b/gi, 'major upgrade'],
-      [/\brevolutioniz(e|es|ed|ing)\b/gi, 'changes'],
+      [/\brevolutioniz(?:e|es|ed|ing)\b/gi, 'changes'],
       [/\bseamlessly\b/gi, 'smoothly'],
+      [/\bseamless\b/gi, 'smooth'],
+      [/\brobust\b/gi, 'strong'],
+      [/\bunlocks\b/gi, 'gets'],
+      [/\bunlocked\b/gi, 'opened'],
+      [/\bunlocking\b/gi, 'opening'],
+      [/\bunlock\b/gi, 'get'],
+      [/\belevates\b/gi, 'improves'],
+      [/\belevated\b/gi, 'improved'],
+      [/\belevating\b/gi, 'improving'],
+      [/\belevate\b/gi, 'improve'],
       [/\bintertwined\b/gi, 'connected'],
       [/\bharness(ing)? the power of\b/gi, 'using'],
       [/\bunleash(ing)?\b/gi, 'using'],
@@ -1857,7 +1874,7 @@
     ];
 
     const AI_BUZZWORDS = [
-      /\bdelve(s|d|ing)?\b/gi, /\btapestry\b/gi, /\btestament\b/gi, /\bmultifaceted\b/gi,
+      /\bdelv(?:e|es|ed|ing)\b/gi, /\btapestry\b/gi, /\btestament\b/gi, /\bmultifaceted\b/gi,
       /\bholistic\b/gi, /\bbeacon\b/gi, /\bfoster(s|ed|ing)?\b/gi, /\bnuanced\b/gi,
       /\bunderscores?\b/gi, /\bpivotal\b/gi, /\bparamount\b/gi, /\bcrucial role\b/gi,
       /\bin conclusion\b/gi, /\bfurthermore\b/gi, /\bmoreover\b/gi, /\bintertwined\b/gi,
@@ -2441,10 +2458,12 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
         usageTotalEl.textContent = `${orTot.toLocaleString()} tokens · ${orRuns} runs`;
       }
       if (mode === 'gemini') {
-        apiKpiBarEl.title = `Gemini today: ${gToday.toLocaleString()} tokens · All-time: ${gTot.toLocaleString()} (resets daily; history in Analytics)`;
+        const lastG = lastRunTokensByProvider.gemini ? ` · Last run: +${lastRunTokensByProvider.gemini.toLocaleString()}` : '';
+        apiKpiBarEl.title = `Gemini today: ${gToday.toLocaleString()} tokens${lastG} · All-time: ${gTot.toLocaleString()} (resets daily; history in Analytics)`;
         kpiTokensEl.textContent = `${gToday.toLocaleString()} tok/d`;
       } else {
-        apiKpiBarEl.title = `OpenRouter today: ${orToday.toLocaleString()} tokens · All-time: ${orTot.toLocaleString()} (resets daily; history in Analytics)`;
+        const lastOr = lastRunTokensByProvider.api ? ` · Last run: +${lastRunTokensByProvider.api.toLocaleString()}` : '';
+        apiKpiBarEl.title = `OpenRouter today: ${orToday.toLocaleString()} tokens${lastOr} · All-time: ${orTot.toLocaleString()} (resets daily; history in Analytics)`;
         kpiTokensEl.textContent = `${orToday.toLocaleString()} tok/d`;
       }
     }
@@ -2637,7 +2656,8 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
           const tokLabel = (row.mode === 'ollama' || row.mode === 'neural')
             ? `${(row.total_tokens || 0).toLocaleString()} (local)`
             : row.total_tokens ? row.total_tokens.toLocaleString() : '—';
-          return `<tr><td>${escapeHtml(timeShort)}</td><td>${escapeHtml(row.mode)}</td><td>${escapeHtml(row.preset || '—')}</td><td>${row.input_words || 0}</td><td>${tokLabel}</td><td>${Math.round(row.score || 0)}%</td></tr>`;
+          const presetLbl = STYLE_PRESETS[row.preset]?.label || row.preset || '—';
+          return `<tr><td>${escapeHtml(timeShort)}</td><td>${escapeHtml(row.mode)}</td><td>${escapeHtml(presetLbl)}</td><td>${row.input_words || 0}</td><td>${tokLabel}</td><td>${Math.round(row.score || 0)}%</td></tr>`;
         }).join('');
         infoEl.textContent = `Showing ${start + 1}–${start + slice.length} of ${total}`;
       }
@@ -3501,26 +3521,28 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
       return { runs: 0, promptTokens: 0, completionTokens: 0, totalTokens: 0 };
     }
 
-    function renderUsageStats(last = null) {
+    const lastRunTokensByProvider = { gemini: 0, api: 0 };
+
+    function renderUsageStats(last = null, providerMode = null) {
+      const activeMode = providerMode || (document.querySelector('input[name="mode"]:checked')?.value || 'fast');
+      if (last && (last.total_tokens || last.prompt_tokens || last.completion_tokens)) {
+        const p = last.prompt_tokens || 0, c = last.completion_tokens || 0, t = last.total_tokens || (p + c);
+        usageLastRunEl.textContent = `${t} (${p} in / ${c} out)`;
+        if (activeMode === 'gemini' || activeMode === 'api') lastRunTokensByProvider[activeMode] = t;
+      }
       if (location.protocol !== 'file:' && latestAnalytics && latestAnalytics.storage === 'disk') {
         syncProviderKpiPill(latestAnalytics);
       } else {
         const s = loadUsageStats();
         usageTotalEl.textContent = `${s.totalTokens.toLocaleString()} tokens · ${s.runs} runs`;
-        kpiTokensEl.textContent = `${s.totalTokens.toLocaleString()} tok`;
+        kpiTokensEl.textContent = `${s.totalTokens.toLocaleString()} tok/d`;
       }
-      if (last && (last.total_tokens || last.prompt_tokens || last.completion_tokens)) {
-        const p = last.prompt_tokens || 0, c = last.completion_tokens || 0, t = last.total_tokens || (p + c);
-        usageLastRunEl.textContent = `${t} (${p} in / ${c} out)`;
-        kpiDeltaEl.textContent = `+${t}`;
-        kpiDeltaEl.hidden = false;
-      } else {
-        kpiDeltaEl.hidden = true;
-      }
+      // Keep header pill strictly ONE clean number (last run sits inside the hover tooltip)
+      kpiDeltaEl.hidden = true;
       updateHeaderKpiVisibility();
     }
 
-    function recordUsage(usage) {
+    function recordUsage(usage, providerMode = null) {
       if (!usage) return;
       const p = Number(usage.prompt_tokens || 0);
       const c = Number(usage.completion_tokens || 0);
@@ -3531,7 +3553,7 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
         s.runs += 1; s.promptTokens += p; s.completionTokens += c; s.totalTokens += t;
         try { localStorage.setItem('aw_usage_stats', JSON.stringify(s)); } catch (_) {}
       }
-      renderUsageStats({ prompt_tokens: p, completion_tokens: c, total_tokens: t });
+      renderUsageStats({ prompt_tokens: p, completion_tokens: c, total_tokens: t }, providerMode);
     }
 
     renderUsageStats();
@@ -3628,7 +3650,13 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
       (s.match(/`[^`\n]{1,60}`/g) || []).forEach(m => add(m.slice(1, -1)));
       (s.match(/https?:\/\/[^\s)\]]+/g) || []).forEach(add);
       (s.match(/\br\/[A-Za-z0-9_]+\b/g) || []).forEach(add);
-      const skip = new Set(['click-through','well-known','long-term','short-term','high-quality','low-cost','real-time','non-native','self-hosted']);
+      const skip = new Set([
+        'click-through','well-known','long-term','short-term','high-quality','low-cost','real-time','non-native','self-hosted',
+        'fast-paced','ever-evolving','game-changer','game-changing','cutting-edge','next-gen','world-class','best-in-class',
+        'hands-on','step-by-step','end-to-end','built-in','up-to-date','full-time','part-time','open-source','user-friendly',
+        'well-designed','well-structured','large-scale','day-to-day','all-in-one','data-driven','high-level','long-form',
+        'short-form','last-minute','non-refundable','pre-existing','in-depth','cross-platform'
+      ]);
       (s.match(/\b[a-zA-Z]+(?:[-_][a-zA-Z0-9]+)+\b/g) || []).forEach(m => { if (!skip.has(m.toLowerCase())) add(m); });
       (s.match(/\b[a-zA-Z0-9]+\.(?:txt|xml|html|htm|js|css|json|md|csv|pdf|docx|py|com|org|dev|ai|io)\b/g) || []).forEach(add);
       (s.match(/(?:\$|€|£)?\d+(?:[.,]\d+)?%?/g) || []).forEach(add);
@@ -3678,7 +3706,7 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
         if (job.mode === 'gemini') {
           geminiLastRunEl.textContent = `${u.total_tokens} (${u.prompt_tokens || 0} in / ${u.completion_tokens || 0} out)`;
         }
-        recordUsage(u);
+        recordUsage(u, job.mode === 'gemini' ? 'gemini' : 'api');
       }
 
       const bClass = score >= 80 ? 'ok' : score >= 55 ? 'warn' : 'danger';
