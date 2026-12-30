@@ -466,6 +466,7 @@ def _job_worker(job_id, req_opts, cancel_event):
         _, out_sc = clean_text(combined, humanize=False)
         fact_res = _verify_facts(_JOB_MEM['input_text'], combined)
         total_tok = int(_JOB_MEM['usage'].get('total_tokens') or 0)
+        prev_trunc = (_JOB_MEM.get('diagnostics') or {}).get('truncated_warning', '')
         _JOB_MEM['diagnostics'] = {
             'invisible_chars_removed': out_sc.get('invisible_chars_removed', 0),
             'cliches_replaced': out_sc.get('cliches_replaced', 0),
@@ -474,7 +475,9 @@ def _job_worker(job_id, req_opts, cancel_event):
             'sentence_count': out_sc.get('sentence_count', 0),
             'total_words': out_sc.get('total_words', 0),
             'detected_markers': out_sc.get('detected_markers', {}),
+            'style_hints': out_sc.get('style_hints', []),
             'fact_check': fact_res,
+            'truncated_warning': prev_trunc,
         }
         _record_analytics({
             'mode': mode_name,
@@ -931,6 +934,36 @@ def _parse_variations(raw_out, expected=1, source_words=None):
                 return paras[:expected]
     fallback = _strip_var_markers(raw_out)
     return [fallback] if fallback else []
+
+
+def _filter_complete_variations(variations, source_words, length_mode='normal'):
+    """Drop truncated variations when complete ones exist, rejoin split single rewrites, or emit a warning."""
+    vars_clean = [v for v in (variations or []) if v and v.strip()]
+    if not vars_clean or not source_words or source_words < 30:
+        return vars_clean, ''
+    mode = (length_mode or 'normal').lower()
+    if mode == 'concise':
+        min_w = max(8, int(source_words * 0.30))
+    elif mode == 'long':
+        min_w = max(15, int(source_words * 0.90))
+    else:
+        min_w = max(10, int(source_words * 0.65))
+
+    complete = [v for v in vars_clean if len(v.split()) >= min_w]
+    if complete:
+        return complete, ''
+
+    # Model mistakenly placed <<<AW_VAR_N>>> between paragraphs of a single rewrite
+    if len(vars_clean) >= 2 and mode != 'concise':
+        total_w = sum(len(v.split()) for v in vars_clean)
+        if source_words * 0.80 <= total_w <= source_words * 1.35:
+            return ['\n\n'.join(vars_clean)], ''
+
+    best = max(vars_clean, key=lambda v: len(v.split()))
+    best_w = len(best.split())
+    warning = f"Incomplete output ({best_w}/{source_words}w) - model dropped part of your input. Re-run or switch model."
+    ordered = [best] + [v for v in vars_clean if v is not best]
+    return ordered, warning
 
 
 def _load_history():
@@ -1963,7 +1996,8 @@ class AntiwatermarkHandler(http.server.SimpleHTTPRequestHandler):
             "STRICT RULES:\n"
             "1. Follow the style directive above strictly on every single sentence.\n"
             "2. Preserve all facts, numbers, citations, URLs, code blocks, HTML tags, and placeholders like ⟦AW-...⟧ verbatim.\n"
-            "3. Return ONLY the rewritten text (with <<<AW_VAR_N>>> markers when generating multiple variations) — zero greetings or explanation."
+            "3. Return ONLY the rewritten text (with <<<AW_VAR_N>>> markers when generating multiple variations) — zero greetings or explanation.\n"
+            f"4. Each variation MUST include ALL {src_paras} paragraph(s) of the input. Never place <<<AW_VAR_N>>> between paragraphs of the same rewrite."
         )
 
         ai_studio_url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -2048,7 +2082,11 @@ class AntiwatermarkHandler(http.server.SimpleHTTPRequestHandler):
             cleaned_vars.append(cv)
             if not scorecard:
                 scorecard = sc
+        cleaned_vars, trunc_warning = _filter_complete_variations(cleaned_vars, src_words, length_mode)
         rewritten = cleaned_vars[0] if cleaned_vars else shield.unshield(raw_out.strip())
+        if trunc_warning:
+            scorecard = dict(scorecard or {})
+            scorecard['truncated_warning'] = trunc_warning
 
         if not data.get('skip_log'):
             _record_analytics({
@@ -2085,6 +2123,7 @@ class AntiwatermarkHandler(http.server.SimpleHTTPRequestHandler):
                 'sentence_count': scorecard.get('sentence_count', 0),
                 'total_words': scorecard.get('total_words', 0),
                 'detected_markers': scorecard.get('detected_markers', {}),
+                'truncated_warning': scorecard.get('truncated_warning', ''),
             },
         })
 
@@ -2156,6 +2195,7 @@ class AntiwatermarkHandler(http.server.SimpleHTTPRequestHandler):
             f"{base_persona}\n\n"
             f"{length_instruction}{learned_addon}{var_addon}\n\n"
             "Return ONLY the rewritten text (with <<<AW_VAR_N>>> markers when generating multiple variations). "
+            f"Each variation MUST include ALL {src_paras} paragraph(s) of the input; never place <<<AW_VAR_N>>> between paragraphs of the same rewrite. "
             "Preserve code, math, URLs, HTML tags, and placeholders like ⟦AW-...⟧ verbatim."
         )
 
@@ -2251,7 +2291,11 @@ class AntiwatermarkHandler(http.server.SimpleHTTPRequestHandler):
             cleaned_vars.append(cv)
             if not scorecard:
                 scorecard = sc
+        cleaned_vars, trunc_warning = _filter_complete_variations(cleaned_vars, src_words, length_mode)
         rewritten = cleaned_vars[0] if cleaned_vars else shield.unshield(raw_out)
+        if trunc_warning:
+            scorecard = dict(scorecard or {})
+            scorecard['truncated_warning'] = trunc_warning
         total_tok = int(usage.get('total_tokens') or (usage.get('prompt_tokens', 0) + usage.get('completion_tokens', 0)))
         routed_model = body.get('model') or model
         if not data.get('skip_log'):
@@ -2289,6 +2333,7 @@ class AntiwatermarkHandler(http.server.SimpleHTTPRequestHandler):
                 'sentence_count': scorecard.get('sentence_count', 0),
                 'total_words': scorecard.get('total_words', 0),
                 'detected_markers': scorecard.get('detected_markers', {}),
+                'truncated_warning': scorecard.get('truncated_warning', ''),
             }
         })
 

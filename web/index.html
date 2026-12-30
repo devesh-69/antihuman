@@ -4135,12 +4135,15 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
         recordUsage(u, job.mode === 'gemini' ? 'gemini' : 'api');
       }
 
-      const bClass = score >= 80 ? 'ok' : score >= 55 ? 'warn' : 'danger';
-      const bText = score >= 80 ? 'Clean' : score >= 55 ? 'Review phrasing' : 'High AI signal';
-      document.getElementById('statusText').innerHTML = `<span class="badge ${bClass}">${bText}</span>`;
       const inW = countWords(src);
       const outW = countWords(finalCleaned);
       const ratioPct = inW > 0 ? Math.round((outW / inW) * 100) : 100;
+      const lenMode = job.length || lengthSelect.value || 'normal';
+      const isTruncated = Boolean(d.truncated_warning) || (lenMode !== 'concise' && inW >= 30 && ratioPct < 65);
+      const bClass = isTruncated ? 'warn' : score >= 80 ? 'ok' : score >= 55 ? 'warn' : 'danger';
+      const bText = isTruncated ? `Incomplete (${outW}/${inW}w)` : score >= 80 ? 'Clean' : score >= 55 ? 'Review phrasing' : 'High AI signal';
+      const bTitle = isTruncated ? escapeHtml(d.truncated_warning || 'Model dropped part of your input. Re-run or switch model.') : '';
+      document.getElementById('statusText').innerHTML = `<span class="badge ${bClass}"${bTitle ? ` title="${bTitle}"` : ''}>${bText}</span>`;
       document.getElementById('statusRight').textContent = `${modeLabel} · ${outW}/${inW}w (${ratioPct}%) · ${Math.round(job.elapsed_ms || 0)} ms`;
       document.getElementById('statScore').textContent = `${score}%`;
       document.getElementById('statInvis').textContent = String(invisCount);
@@ -4832,12 +4835,15 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
         renderVariationBar([], false);
       }
 
-      const bClass = score >= 80 ? 'ok' : score >= 55 ? 'warn' : 'danger';
-      const bText = score >= 80 ? 'Clean' : score >= 55 ? 'Review phrasing' : 'High AI signal';
-      document.getElementById('statusText').innerHTML = `<span class="badge ${bClass}">${bText}</span>`;
       const inW = countWords(text);
       const outW = countWords(finalCleaned);
       const ratioPct = inW > 0 ? Math.round((outW / inW) * 100) : 100;
+      const truncWarn = responseData?.diagnostics?.truncated_warning || '';
+      const isTruncated = mode !== 'fast' && (Boolean(truncWarn) || (lengthSelect.value !== 'concise' && inW >= 30 && ratioPct < 65));
+      const bClass = isTruncated ? 'warn' : score >= 80 ? 'ok' : score >= 55 ? 'warn' : 'danger';
+      const bText = isTruncated ? `Incomplete (${outW}/${inW}w)` : score >= 80 ? 'Clean' : score >= 55 ? 'Review phrasing' : 'High AI signal';
+      const bTitle = isTruncated ? escapeHtml(truncWarn || 'Model dropped part of your input. Re-run or switch model.') : '';
+      document.getElementById('statusText').innerHTML = `<span class="badge ${bClass}"${bTitle ? ` title="${bTitle}"` : ''}>${bText}</span>`;
       document.getElementById('statusRight').textContent =
         `${mode === 'gemini' ? 'Gemini' : mode === 'api' ? 'OpenRouter' : mode === 'neural' ? 'Ollama' : 'Fast Clean'} · ${outW}/${inW}w (${ratioPct}%) · ${Math.round(elapsedMs)} ms`;
 

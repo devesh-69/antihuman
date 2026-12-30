@@ -106,3 +106,30 @@ def test_fast_clean_handles_ai_seo_sample_cleanly():
     assert sc["cliches_replaced"] >= 8
 
 
+def test_filter_complete_variations_drops_truncated_when_complete_exists():
+    short_var = " ".join(["word"] * 40)
+    full_var_1 = " ".join(["full"] * 95)
+    full_var_2 = " ".join(["good"] * 98)
+    filtered, warn = aw_app._filter_complete_variations([short_var, full_var_1, full_var_2], source_words=99, length_mode='normal')
+    assert warn == ''
+    assert len(filtered) == 2
+    assert filtered[0] == full_var_1
+
+
+def test_filter_complete_variations_rejoins_split_single_multipara_rewrite():
+    p1 = " ".join(["paraone"] * 40)
+    p2 = " ".join(["paratwo"] * 58)
+    filtered, warn = aw_app._filter_complete_variations([p1, p2], source_words=99, length_mode='normal')
+    assert warn == ''
+    assert len(filtered) == 1
+    assert filtered[0] == f"{p1}\n\n{p2}"
+
+
+def test_filter_complete_variations_warns_when_all_truncated():
+    short_var = " ".join(["only"] * 40)
+    filtered, warn = aw_app._filter_complete_variations([short_var], source_words=99, length_mode='normal')
+    assert len(filtered) == 1
+    assert "40/99w" in warn
+    assert "Incomplete output" in warn
+
+
