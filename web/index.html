@@ -2812,7 +2812,8 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
     }
 
     let lastAnalyticsDateKey = getLocalDateKey();
-    const lastRunTokensByProvider = { gemini: 0, api: 0 };
+    const lastRunTokensByProvider = { gemini: 0, api: 0, neural: 0 };
+    let openRouterKeyBadgeText = '';
 
     function syncProviderKpiPill(data = latestAnalytics) {
       const mode = document.querySelector('input[name="mode"]:checked')?.value || 'fast';
@@ -2824,8 +2825,10 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
       const td = isSameDay ? (data.today || {}) : {};
       const gToday = Number(td.gemini_tokens || 0);
       const orToday = Number(td.openrouter_tokens || 0);
+      const olToday = Number(td.ollama_tokens || 0);
       const gTot = Number(t.gemini_tokens || 0);
       const orTot = Number(t.openrouter_tokens || 0);
+      const olTot = Number(t.ollama_tokens || 0);
       const orRuns = (data.logs || []).filter(r => r.mode === 'openrouter' || r.mode === 'api').length;
       const gTodayEl = document.getElementById('geminiToday');
       if (gTodayEl) gTodayEl.textContent = `${gToday.toLocaleString()} tokens`;
@@ -2840,10 +2843,24 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
         const lastG = lastRunTokensByProvider.gemini ? ` · Last run: +${lastRunTokensByProvider.gemini.toLocaleString()}` : '';
         apiKpiBarEl.title = `Gemini today: ${gToday.toLocaleString()} tokens${lastG} · All-time: ${gTot.toLocaleString()} (resets daily; history in Analytics)`;
         kpiTokensEl.textContent = `${gToday.toLocaleString()} tok/d`;
-      } else {
+        kpiKeyTextEl.hidden = true;
+      } else if (mode === 'api') {
         const lastOr = lastRunTokensByProvider.api ? ` · Last run: +${lastRunTokensByProvider.api.toLocaleString()}` : '';
         apiKpiBarEl.title = `OpenRouter today: ${orToday.toLocaleString()} tokens${lastOr} · All-time: ${orTot.toLocaleString()} (resets daily; history in Analytics)`;
         kpiTokensEl.textContent = `${orToday.toLocaleString()} tok/d`;
+        if (openRouterKeyBadgeText) {
+          kpiKeyTextEl.textContent = openRouterKeyBadgeText;
+          kpiKeyTextEl.hidden = false;
+        } else {
+          kpiKeyTextEl.hidden = true;
+        }
+      } else if (mode === 'neural') {
+        const lastOl = lastRunTokensByProvider.neural ? ` · Last run: +${lastRunTokensByProvider.neural.toLocaleString()}` : '';
+        apiKpiBarEl.title = `Local Ollama today: ${olToday.toLocaleString()} tokens${lastOl} · All-time: ${olTot.toLocaleString()} (local · unlimited)`;
+        kpiTokensEl.textContent = `${olToday.toLocaleString()} tok/d`;
+        kpiKeyTextEl.hidden = true;
+      } else {
+        kpiKeyTextEl.hidden = true;
       }
     }
 
@@ -3938,7 +3955,13 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
       const mode = document.querySelector('input[name="mode"]:checked')?.value;
       const showOpenRouter = mode === 'api' && (Boolean(apiKeyEl.value.trim()) || hasDiskKey);
       const showGemini = mode === 'gemini' && (Boolean(geminiKeyEl.value.trim()) || hasGeminiDiskKey);
-      apiKpiBarEl.hidden = !(showOpenRouter || showGemini);
+      const showOllama = mode === 'neural';
+      apiKpiBarEl.hidden = !(showOpenRouter || showGemini || showOllama);
+      if (mode !== 'api') kpiKeyTextEl.hidden = true;
+      else if (openRouterKeyBadgeText) {
+        kpiKeyTextEl.textContent = openRouterKeyBadgeText;
+        kpiKeyTextEl.hidden = false;
+      }
     }
 
     function loadUsageStats() {
@@ -3953,8 +3976,8 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
       const activeMode = providerMode || (document.querySelector('input[name="mode"]:checked')?.value || 'fast');
       if (last && (last.total_tokens || last.prompt_tokens || last.completion_tokens)) {
         const p = last.prompt_tokens || 0, c = last.completion_tokens || 0, t = last.total_tokens || (p + c);
-        usageLastRunEl.textContent = `${t} (${p} in / ${c} out)`;
-        if (activeMode === 'gemini' || activeMode === 'api') lastRunTokensByProvider[activeMode] = t;
+        if (activeMode === 'api') usageLastRunEl.textContent = `${t} (${p} in / ${c} out)`;
+        if (activeMode === 'gemini' || activeMode === 'api' || activeMode === 'neural') lastRunTokensByProvider[activeMode] = t;
       }
       if (location.protocol !== 'file:' && latestAnalytics && latestAnalytics.storage === 'disk') {
         syncProviderKpiPill(latestAnalytics);
@@ -3990,7 +4013,7 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
 
     apiKpiBarEl.addEventListener('click', () => {
       const mode = document.querySelector('input[name="mode"]:checked')?.value;
-      const targetTab = mode === 'gemini' ? 'gemini' : 'openrouter';
+      const targetTab = mode === 'gemini' ? 'gemini' : mode === 'neural' ? 'ollama' : 'openrouter';
       activateTab(targetTab);
       document.getElementById(`panel-${targetTab}`).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
@@ -4337,13 +4360,13 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
         const cap = d.limit !== null && d.limit !== undefined ? Number(d.limit) : null;
         if (d.is_free_tier && spent === 0) {
           usageKeyStatusEl.textContent = cap !== null ? `Free tier · $0 spent (key cap $${cap})` : 'Free tier · $0 spent';
-          kpiKeyTextEl.textContent = '· Free ($0)';
+          openRouterKeyBadgeText = '· Free ($0)';
         } else {
           const capText = cap !== null ? `cap $${cap.toFixed(2)}` : 'no cap';
           usageKeyStatusEl.textContent = `${d.is_free_tier ? 'Free tier' : 'Paid'} · $${spent.toFixed(4)} spent (${capText})`;
-          kpiKeyTextEl.textContent = `· $${spent.toFixed(4)}`;
+          openRouterKeyBadgeText = `· $${spent.toFixed(4)}`;
         }
-        kpiKeyTextEl.hidden = false;
+        kpiKeyTextEl.textContent = openRouterKeyBadgeText;
         updateHeaderKpiVisibility();
       } catch (err) {
         usageKeyStatusEl.textContent = `Failed: ${err.message}`;
@@ -4378,6 +4401,8 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
         try { await fetch('/api/settings/key', { method: 'DELETE' }); } catch (_) {}
       }
       try { localStorage.removeItem('aw_api_key'); } catch (_) {}
+      openRouterKeyBadgeText = '';
+      kpiKeyTextEl.textContent = '';
       kpiKeyTextEl.hidden = true;
       apiSaveNoteEl.textContent = 'Key removed from disk and browser.';
       updateHeaderKpiVisibility();
