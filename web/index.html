@@ -1053,19 +1053,155 @@
       color: var(--accent-ink);
     }
 
+    .preset-kind-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: var(--r-pill);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      border: 1px solid var(--line);
+      line-height: 1.3;
+      vertical-align: middle;
+    }
+
+    .preset-kind-pill.custom {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
     .bench-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
-      padding: 10px 14px;
+      padding: 12px 16px;
       margin-bottom: 14px;
-      border-radius: 10px;
+      border-radius: 12px;
       background: var(--bg-canvas);
       border: 1px solid var(--line);
       font-size: 12.5px;
       color: var(--ink-secondary);
+    }
+
+    .bench-layout {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex: 1;
+      min-width: 280px;
+      flex-wrap: wrap;
+    }
+
+    .bench-score-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 118px;
+    }
+
+    .bench-score-top {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      line-height: 1;
+    }
+
+    .bench-score-num {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bench-score-den {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .bench-meter {
+      display: flex;
+      height: 6px;
+      width: 118px;
+      border-radius: 999px;
+      background: var(--line);
+      overflow: hidden;
+      gap: 1px;
+    }
+
+    .bench-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .bench-seg.approval { background: #18181b; }
+    .bench-seg.burst { background: #52525b; }
+    .bench-seg.clean { background: #a1a1aa; }
+
+    .bench-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(92px, auto));
+      gap: 14px 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .bench-metrics { grid-template-columns: repeat(2, minmax(92px, 1fr)); }
+    }
+
+    .bench-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .bench-stat-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .bench-swatch {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .bench-stat-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .bench-stat-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .bench-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     .new-preset-box {
@@ -1475,7 +1611,7 @@
     <div class="tab-panel active" id="panel-prompt" role="tabpanel">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
         <p class="panel-lead" style="margin-bottom:0;">
-          Edit your <strong id="stylePresetLabel">Practitioner Voice</strong> prompt freely. Changes auto-save locally and are sent whenever you run <strong>Gemini</strong>, <strong>OpenRouter</strong>, or <strong>Local Ollama</strong> mode.
+          Edit your <strong id="stylePresetLabel">Practitioner Voice</strong> <span class="preset-kind-pill" id="stylePresetKindBadge">Default</span> prompt freely. Changes auto-save locally and are sent whenever you run <strong>Gemini</strong>, <strong>OpenRouter</strong>, or <strong>Local Ollama</strong> mode.
         </p>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button id="newPresetBtn" class="btn btn-outline" type="button">
@@ -1495,12 +1631,12 @@
         <textarea id="newPresetPrompt" placeholder="Write the style rules for this custom preset…" style="width:100%; min-height:110px; padding:10px 12px; border:1px solid var(--line-strong); border-radius:8px; background:#fff; font-family:var(--mono); font-size:12.5px; resize:vertical;"></textarea>
       </div>
 
-      <div class="bench-strip" id="learnedBenchStrip" hidden style="flex-wrap:wrap; gap:8px;">
-        <span id="learnedBenchText" style="flex:1; min-width:220px;">No learning data yet for this preset. Like a variation (or Copy while Learned: ON) to teach it.</span>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-          <button id="distillBtn" class="btn btn-outline" type="button" hidden style="padding:4px 10px; font-size:12px;">Distill Style</button>
-          <button id="rollbackDnaBtn" class="btn btn-ghost" type="button" hidden style="padding:4px 9px; font-size:12px;">Rollback</button>
-          <button id="resetLearnedBtn" class="btn btn-ghost" type="button" style="padding:4px 9px; font-size:12px;">Reset learning</button>
+      <div class="bench-strip" id="learnedBenchStrip" hidden>
+        <div class="bench-layout" id="learnedBenchText">No learning data yet for this preset. Like a variation (or Copy while Learned: ON) to teach it.</div>
+        <div class="bench-actions">
+          <button id="distillBtn" class="btn btn-outline" type="button" hidden style="padding:5px 10px; font-size:12px;">Distill Style</button>
+          <button id="rollbackDnaBtn" class="btn btn-ghost" type="button" hidden style="padding:5px 9px; font-size:12px;">Rollback</button>
+          <button id="resetLearnedBtn" class="btn btn-ghost" type="button" style="padding:5px 9px; font-size:12px;">Reset learning</button>
         </div>
       </div>
 
@@ -2676,6 +2812,7 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
     }
 
     let lastAnalyticsDateKey = getLocalDateKey();
+    const lastRunTokensByProvider = { gemini: 0, api: 0 };
 
     function syncProviderKpiPill(data = latestAnalytics) {
       const mode = document.querySelector('input[name="mode"]:checked')?.value || 'fast';
@@ -3062,6 +3199,8 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
     checkServer();
 
     // Presets & editable prompt
+    let customPresets = {};
+    let learningData = {};
     function getPromptKey(k) { return `aw_custom_prompt_${k}`; }
     function applyPreset(presetKey) {
       const key = STYLE_PRESETS[presetKey] ? presetKey : 'practitioner';
@@ -3072,6 +3211,7 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
       stylePresetLabelEl.textContent = `${STYLE_PRESETS[key].label}${custom !== null ? ' (edited)' : ''}`;
       promptSaveNoteEl.textContent = custom !== null ? 'Custom edits saved locally.' : '';
       try { localStorage.setItem('aw_preset', key); } catch (_) {}
+      if (typeof syncPresetKindBadges === 'function') syncPresetKindBadges(key);
     }
     let savedPreset = 'practitioner';
     try { savedPreset = localStorage.getItem('aw_preset') || 'practitioner'; } catch (_) {}
@@ -3107,8 +3247,6 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
     });
 
     // === Custom Presets (disk: data/presets.json) + Learning Engine (data/learning.json) ===
-    let customPresets = {};
-    let learningData = {};
     let currentVariations = [];
     let activeVarIndex = 0;
     let lastRunWasLearned = false;
@@ -3133,23 +3271,33 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
       showToast(learnedSessionOn ? 'Learned mode ON (1 variation, auto-off in new tabs)' : 'Learned mode OFF (4 variations)');
     });
 
+    function syncPresetKindBadges(key) {
+      const isCustom = Boolean(customPresets[key]);
+      const el = document.getElementById('stylePresetKindBadge');
+      if (!el) return;
+      el.textContent = isCustom ? 'Custom' : 'Default';
+      el.classList.toggle('custom', isCustom);
+    }
+
     function rebuildPresetDropdown(selectedKey) {
       const prev = selectedKey || domainSelect.value || 'practitioner';
-      const opts = [];
+      const defaultOpts = [];
+      const customOpts = [];
       Object.entries(STYLE_PRESETS).forEach(([k, v]) => {
         if (customPresets[k]) return;
-        const lp = learningData[k];
-        const tag = lp && lp.samples > 0 ? ` · ${Math.round(lp.benchmark_score)}` : '';
-        opts.push(`<option value="${escapeHtml(k)}">${escapeHtml(v.label)}${tag}</option>`);
+        defaultOpts.push(`<option value="${escapeHtml(k)}">${escapeHtml(v.label)}</option>`);
       });
       Object.entries(customPresets).forEach(([k, v]) => {
-        const lp = learningData[k];
-        const tag = lp && lp.samples > 0 ? ` · ${Math.round(lp.benchmark_score)}` : '';
-        opts.push(`<option value="${escapeHtml(k)}">★ ${escapeHtml(v.label)}${tag}</option>`);
+        customOpts.push(`<option value="${escapeHtml(k)}">${escapeHtml(v.label)}</option>`);
       });
-      domainSelect.innerHTML = opts.join('');
+      const groups = [`<optgroup label="Default">${defaultOpts.join('')}</optgroup>`];
+      if (customOpts.length > 0) {
+        groups.push(`<optgroup label="Custom">${customOpts.join('')}</optgroup>`);
+      }
+      domainSelect.innerHTML = groups.join('');
       if (STYLE_PRESETS[prev] || customPresets[prev]) domainSelect.value = prev;
       else domainSelect.value = 'practitioner';
+      syncPresetKindBadges(domainSelect.value);
     }
 
     function renderLearnedBenchStrip() {
@@ -3161,13 +3309,14 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
       const rollbackBtn = document.getElementById('rollbackDnaBtn');
       const dnaBox = document.getElementById('dnaPreviewBox');
       delBtn.hidden = !customPresets[key];
+      syncPresetKindBadges(key);
       const prof = learningData[key];
       if (!prof || (!prof.samples && !prof.dislikes)) {
         strip.hidden = false;
         distillBtn.hidden = true;
         rollbackBtn.hidden = true;
         dnaBox.hidden = true;
-        txt.innerHTML = `<strong>No learned data yet</strong> for this preset. Like a variation (or Copy while Learned: ON) to save samples locally (0 extra tokens).`;
+        txt.innerHTML = `<span><strong>No learned data yet</strong> for this preset. Like a variation (or Copy while Learned: ON) to save samples locally (0 extra tokens).</span>`;
         return;
       }
       strip.hidden = false;
@@ -3176,18 +3325,55 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
       const newCount = Math.max(0, samples - distilledCount);
       const likes = Number(prof.likes || 0);
       const dislikes = Number(prof.dislikes || 0);
-      const approvalPct = (likes + dislikes) > 0 ? Math.round((likes / (likes + dislikes)) * 100) : 0;
+      const totalVotes = likes + dislikes;
+      const approvalRatio = totalVotes > 0 ? (likes / totalVotes) : 0;
+      const approvalPts = Math.round(approvalRatio * 600) / 10;
+      const approvalPct = Math.round(approvalRatio * 100);
+      const avgBurst = Number(prof.avg_burstiness || 0);
+      const burstPts = Math.round(Math.min(1, avgBurst / 9.0) * 250) / 10;
+      const emFreeRate = prof.em_dash_free_rate !== undefined ? Number(prof.em_dash_free_rate) : 1;
+      const cleanPts = Math.round(emFreeRate * 150) / 10;
+      const emFreePct = Math.round(emFreeRate * 100);
+      const benchScore = Number(prof.benchmark_score || 0);
       const lWins = Number(prof.learned_wins || 0);
       const lTotal = lWins + Number(prof.learned_losses || 0);
-      const dnaTag = prof.dna_text
-        ? `DNA v${prof.dna_version || 1} (~${prof.dna_est_tokens || 60} tok)`
+      const dnaSub = prof.dna_text
+        ? `DNA v${prof.dna_version || 1} · ~${prof.dna_est_tokens || 60} tok`
         : 'Not distilled yet';
-      txt.innerHTML =
-        `<strong>Benchmark: ${prof.benchmark_score}/100</strong> · ` +
-        `Approval: ${approvalPct}% (${likes}L/${dislikes}D) · ` +
-        `Saved: ${samples} · ` +
-        `Learned wins: ${lWins}/${lTotal} · ` +
-        `<strong>${dnaTag}</strong>`;
+      txt.innerHTML = `
+        <div class="bench-score-box" title="Score out of 100: Approval (60) + Burstiness (25) + Em-dash free (15)">
+          <div class="bench-score-top">
+            <span class="bench-score-num">${benchScore}</span>
+            <span class="bench-score-den">/100</span>
+          </div>
+          <div class="bench-meter" aria-label="Benchmark breakdown bar">
+            <span class="bench-seg approval" style="width:${approvalPts}%" title="Approval: ${approvalPts}/60 pts"></span>
+            <span class="bench-seg burst" style="width:${burstPts}%" title="Burstiness: ${burstPts}/25 pts"></span>
+            <span class="bench-seg clean" style="width:${cleanPts}%" title="Clean punctuation: ${cleanPts}/15 pts"></span>
+          </div>
+        </div>
+        <div class="bench-metrics">
+          <div class="bench-stat" title="Approval rate = likes / (likes + dislikes), weighted up to 60 pts">
+            <span class="bench-stat-label"><span class="bench-swatch" style="background:#18181b"></span>Approval</span>
+            <span class="bench-stat-val">${approvalPts}/60</span>
+            <span class="bench-stat-sub">${approvalPct}% · ${likes}L / ${dislikes}D</span>
+          </div>
+          <div class="bench-stat" title="Sentence-length variation (avg burstiness / 9.0), weighted up to 25 pts">
+            <span class="bench-stat-label"><span class="bench-swatch" style="background:#52525b"></span>Burstiness</span>
+            <span class="bench-stat-val">${burstPts}/25</span>
+            <span class="bench-stat-sub">avg ${avgBurst.toFixed(1)} sd</span>
+          </div>
+          <div class="bench-stat" title="Share of saved outputs free of em dashes, weighted up to 15 pts">
+            <span class="bench-stat-label"><span class="bench-swatch" style="background:#a1a1aa"></span>No em dash</span>
+            <span class="bench-stat-val">${cleanPts}/15</span>
+            <span class="bench-stat-sub">${emFreePct}% clean</span>
+          </div>
+          <div class="bench-stat" title="Saved liked outputs and Style DNA status">
+            <span class="bench-stat-label">Saved</span>
+            <span class="bench-stat-val">${samples} <span style="font-weight:500;color:var(--ink-muted);font-size:11.5px;">(${lWins}/${lTotal} wins)</span></span>
+            <span class="bench-stat-sub">${dnaSub}</span>
+          </div>
+        </div>`;
       distillBtn.hidden = samples < 1;
       if (!distillBtn.disabled) {
         distillBtn.textContent = newCount > 0 ? `Distill Style (${newCount} new)` : 'Re-distill Style';
@@ -3762,8 +3948,6 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
       } catch (_) {}
       return { runs: 0, promptTokens: 0, completionTokens: 0, totalTokens: 0 };
     }
-
-    const lastRunTokensByProvider = { gemini: 0, api: 0 };
 
     function renderUsageStats(last = null, providerMode = null) {
       const activeMode = providerMode || (document.querySelector('input[name="mode"]:checked')?.value || 'fast');
