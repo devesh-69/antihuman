@@ -853,6 +853,18 @@ def _variation_instruction(num_vars, preset='general'):
     )
 
 
+def _strip_em_dashes(text):
+    """Replace only em dashes (U+2014) outside shielded code/URLs/LaTeX. Leaves bullets, hyphens, and en dashes untouched."""
+    if not text or '\u2014' not in text:
+        return text
+    out = re.sub(r'(?m)^([ \t]*)\u2014[ \t]+', r'\1- ', text)
+    out = re.sub(r'([,:;.(])[ \t]*\u2014[ \t]*', r'\1 ', out)
+    out = re.sub(r'[ \t]*\u2014[ \t]*([,.;:!?)])', r'\1', out)
+    out = re.sub(r'[ \t]*\u2014[ \t]*$', '', out, flags=re.MULTILINE)
+    out = re.sub(r'[ \t]*\u2014[ \t]*', ', ', out)
+    return out
+
+
 def _strip_spurious_backticks(source_text, output_text):
     """Unwrap inline `code` backticks added by an LLM if the source text had zero backticks."""
     if not output_text or '`' in (source_text or ''):
@@ -2004,6 +2016,7 @@ class AntiwatermarkHandler(http.server.SimpleHTTPRequestHandler):
         cleaned_vars = []
         scorecard = {}
         for rv in raw_vars:
+            rv = _strip_em_dashes(rv)
             unsh = shield.unshield(rv)
             unsh = _strip_spurious_backticks(raw_text, unsh)
             cv, sc = clean_text(unsh, humanize=True)
@@ -2206,6 +2219,7 @@ class AntiwatermarkHandler(http.server.SimpleHTTPRequestHandler):
         cleaned_vars = []
         scorecard = {}
         for rv in raw_vars:
+            rv = _strip_em_dashes(rv)
             unsh = shield.unshield(rv)
             unsh = _strip_spurious_backticks(raw_text, unsh)
             cv, sc = clean_text(unsh, humanize=False)

@@ -48,3 +48,23 @@ def test_strip_spurious_backticks_preserves_fenced_blocks():
     res = aw_app._strip_spurious_backticks(src, out)
     assert "```\n<div data-nosnippet></div>\n```" in res
     assert "And keep data-nosnippet off the body." in res
+
+
+def test_strip_em_dashes_preserves_bullets_hyphens_and_en_dashes():
+    txt = (
+        "Add data-nosnippet — not nosnippet — to the banner.\n"
+        "- Bullet one (2027–29)\n"
+        "* Bullet two\n"
+        "• Bullet three\n"
+        "— Leading dash bullet\n"
+        "Keep this line clean —."
+    )
+    res = aw_app._strip_em_dashes(txt)
+    assert "\u2014" not in res
+    assert "data-nosnippet, not nosnippet, to the banner." in res
+    assert "- Bullet one (2027–29)" in res
+    assert "* Bullet two" in res
+    assert "• Bullet three" in res
+    assert "- Leading dash bullet" in res
+    assert "Keep this line clean." in res
+

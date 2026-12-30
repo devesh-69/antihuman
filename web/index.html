@@ -2409,29 +2409,43 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
       return s;
     }
 
+    function getLocalDateKey(dt = new Date()) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    let lastAnalyticsDateKey = getLocalDateKey();
+
     function syncProviderKpiPill(data = latestAnalytics) {
       const mode = document.querySelector('input[name="mode"]:checked')?.value || 'fast';
       if (!data || !data.totals) return;
       const t = data.totals;
-      const td = data.today || {};
+      const todayKey = getLocalDateKey();
+      // If local day rolled over since data was last fetched, treat today's counters as 0 until refetch
+      const isSameDay = !data.today?.date || data.today.date === todayKey;
+      const td = isSameDay ? (data.today || {}) : {};
+      const gToday = Number(td.gemini_tokens || 0);
+      const orToday = Number(td.openrouter_tokens || 0);
       const gTot = Number(t.gemini_tokens || 0);
       const orTot = Number(t.openrouter_tokens || 0);
       const orRuns = (data.logs || []).filter(r => r.mode === 'openrouter' || r.mode === 'api').length;
       const gTodayEl = document.getElementById('geminiToday');
-      if (gTodayEl) gTodayEl.textContent = `${Number(td.gemini_tokens || 0).toLocaleString()} tokens`;
+      if (gTodayEl) gTodayEl.textContent = `${gToday.toLocaleString()} tokens`;
       const gTotalEl = document.getElementById('geminiTotal');
       if (gTotalEl) gTotalEl.textContent = `${gTot.toLocaleString()} tokens`;
       const orTodayEl = document.getElementById('openrouterToday');
-      if (orTodayEl) orTodayEl.textContent = `${Number(td.openrouter_tokens || 0).toLocaleString()} tokens`;
+      if (orTodayEl) orTodayEl.textContent = `${orToday.toLocaleString()} tokens`;
       if (data.storage === 'disk') {
         usageTotalEl.textContent = `${orTot.toLocaleString()} tokens · ${orRuns} runs`;
       }
       if (mode === 'gemini') {
-        apiKpiBarEl.title = 'Gemini token usage (click to view)';
-        kpiTokensEl.textContent = `${gTot.toLocaleString()} tok`;
+        apiKpiBarEl.title = `Gemini today: ${gToday.toLocaleString()} tokens · All-time: ${gTot.toLocaleString()} (resets daily; history in Analytics)`;
+        kpiTokensEl.textContent = `${gToday.toLocaleString()} tok/d`;
       } else {
-        apiKpiBarEl.title = 'OpenRouter token usage (click to view)';
-        kpiTokensEl.textContent = `${orTot.toLocaleString()} tok`;
+        apiKpiBarEl.title = `OpenRouter today: ${orToday.toLocaleString()} tokens · All-time: ${orTot.toLocaleString()} (resets daily; history in Analytics)`;
+        kpiTokensEl.textContent = `${orToday.toLocaleString()} tok/d`;
       }
     }
 
@@ -2470,6 +2484,7 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
         };
       }
       latestAnalytics = data;
+      lastAnalyticsDateKey = getLocalDateKey();
       syncProviderKpiPill(data);
       renderAnalyticsDashboard(data);
     }
@@ -2860,6 +2875,7 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
       const prev = selectedKey || domainSelect.value || 'practitioner';
       const opts = [];
       Object.entries(STYLE_PRESETS).forEach(([k, v]) => {
+        if (customPresets[k]) return;
         const lp = learningData[k];
         const tag = lp && lp.samples > 0 ? ` · ${Math.round(lp.benchmark_score)}` : '';
         opts.push(`<option value="${escapeHtml(k)}">${escapeHtml(v.label)}${tag}</option>`);
@@ -3829,7 +3845,14 @@ PRESERVE VERBATIM: Facts, names, numbers, links, and code snippets.`
     syncLiveModeUI(false);
 
     // Keep server status live without page refresh
-    setInterval(checkServer, 15000);
+    setInterval(() => {
+      checkServer();
+      const todayKey = getLocalDateKey();
+      if (todayKey !== lastAnalyticsDateKey) {
+        lastAnalyticsDateKey = todayKey;
+        loadAndRenderAnalytics();
+      }
+    }, 15000);
 
     document.querySelectorAll('input[name="mode"]').forEach(r => {
       r.addEventListener('change', (e) => {
