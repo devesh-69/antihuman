@@ -13,6 +13,7 @@
 
 <p>
   <a href="#-quick-start">Quick Start</a> •
+  <a href="#demo-video">Demo Video</a> •
   <a href="#-screenshots">Screenshots</a> •
   <a href="#-features">Features</a> •
   <a href="#-the-honest-truth-about-ai-detectors">Truth About AI Detectors</a> •
@@ -50,6 +51,20 @@ AntiHuman runs a **multi-engine, fact-locked workflow**:
 3. **Choose an engine**: instant zero-dependency **Fast Clean**, **Google Gemini**, **OpenRouter** (`:free` and paid models), or **Local Ollama**.
 4. **Fact-Lock Gate & optional `2-Pass`** verify numbers, URLs, HTML attributes, and technical terms, reject bloated or truncated Pass 2 outputs, and strip stray markdown backticks.
 5. **Review in Diff & learn locally** with synchronized side-by-side scrolling and optional per-preset **Style DNA** stored only under `data/`.
+
+---
+
+## Demo Video
+
+<p align="center">
+  <a href="assets/antihuman-promo-reel-v4.mp4">
+    <img src="assets/antihuman-promo-reel-cover.png" alt="Watch the 31-second AntiHuman overview video (1080x1920 MP4)" title="Watch AntiHuman 31s Overview" width="900"/>
+  </a>
+</p>
+
+<p align="center">
+  <sub>Click the preview above to open <a href="assets/antihuman-promo-reel-v4.mp4"><code>assets/antihuman-promo-reel-v4.mp4</code></a> (31s · 1080×1920 · 2.4 MB).</sub>
+</p>
 
 ---
 
