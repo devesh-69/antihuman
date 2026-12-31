@@ -57,13 +57,13 @@ AntiHuman runs a **multi-engine, fact-locked workflow**:
 ## Demo Video
 
 <p align="center">
-  <a href="assets/antihuman-overview.mp4">
+  <a href="https://github.com/devesh-69/antihuman/raw/refs/heads/main/assets/antihuman-overview.mp4">
     <img src="assets/antihuman-overview-cover.png" alt="Watch the 31-second AntiHuman overview video" title="Watch AntiHuman 31s Overview" width="900"/>
   </a>
 </p>
 
 <p align="center">
-  <sub>Click the preview above to watch the 31-second overview.</sub>
+  <sub>Click the preview above to download/watch the 31-second overview.</sub>
 </p>
 
 ---
